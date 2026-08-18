@@ -1,0 +1,217 @@
+<?php
+/**
+ * Custom post types and taxonomies.
+ *
+ * Registered in PHP rather than through the ACF UI, per project convention: content
+ * architecture belongs to the theme and travels with it, whereas ACF's field groups
+ * describe how that content is edited (see inc/acf.php).
+ *
+ * @package Estatein
+ */
+
+if ( ! defined( 'ABSPATH' ) ) {
+	exit;
+}
+
+/**
+ * Register the `property` post type.
+ *
+ * Both the archive and single posts share the 'properties' URL segment
+ * (/properties/ and /properties/seaside-serenity-villa/) -- the design's Properties
+ * page IS the archive (search bar, filters and grid all live in one template), so there
+ * is deliberately no separate static "Properties" page competing for that slug.
+ */
+function estatein_register_property_cpt() {
+	register_post_type(
+		'property',
+		array(
+			'labels'       => array(
+				'name'                  => __( 'Properties', 'estatein' ),
+				'singular_name'         => __( 'Property', 'estatein' ),
+				'add_new_item'          => __( 'Add New Property', 'estatein' ),
+				'edit_item'             => __( 'Edit Property', 'estatein' ),
+				'new_item'              => __( 'New Property', 'estatein' ),
+				'view_item'             => __( 'View Property', 'estatein' ),
+				'view_items'            => __( 'View Properties', 'estatein' ),
+				'search_items'          => __( 'Search Properties', 'estatein' ),
+				'not_found'             => __( 'No properties found', 'estatein' ),
+				'not_found_in_trash'    => __( 'No properties found in Trash', 'estatein' ),
+				'all_items'             => __( 'All Properties', 'estatein' ),
+				'archives'              => __( 'Property Archives', 'estatein' ),
+				'featured_image'        => __( 'Primary Photo', 'estatein' ),
+				'set_featured_image'    => __( 'Set primary photo', 'estatein' ),
+				'remove_featured_image' => __( 'Remove primary photo', 'estatein' ),
+			),
+			'public'       => true,
+			'menu_icon'    => 'dashicons-admin-home',
+			'menu_position' => 20,
+			'supports'     => array( 'title', 'editor', 'thumbnail', 'excerpt', 'custom-fields' ),
+			'has_archive'  => 'properties',
+			'rewrite'      => array(
+				'slug'       => 'properties',
+				'with_front' => false,
+			),
+			'show_in_rest' => true,
+		)
+	);
+}
+add_action( 'init', 'estatein_register_property_cpt' );
+
+/**
+ * Register the `agent` post type.
+ *
+ * No archive: the design never lists agents on their own page, only embedded via
+ * agent-card.php on the About page and (optionally) a property's listing agent. Still
+ * public with its own single URL so a direct link works if one is ever needed.
+ */
+function estatein_register_agent_cpt() {
+	register_post_type(
+		'agent',
+		array(
+			'labels'       => array(
+				'name'               => __( 'Agents', 'estatein' ),
+				'singular_name'      => __( 'Agent', 'estatein' ),
+				'add_new_item'       => __( 'Add New Agent', 'estatein' ),
+				'edit_item'          => __( 'Edit Agent', 'estatein' ),
+				'new_item'           => __( 'New Agent', 'estatein' ),
+				'search_items'       => __( 'Search Agents', 'estatein' ),
+				'not_found'          => __( 'No agents found', 'estatein' ),
+				'not_found_in_trash' => __( 'No agents found in Trash', 'estatein' ),
+				'all_items'          => __( 'All Agents', 'estatein' ),
+				'featured_image'     => __( 'Portrait', 'estatein' ),
+				'set_featured_image' => __( 'Set portrait', 'estatein' ),
+			),
+			'public'       => true,
+			'menu_icon'    => 'dashicons-businessperson',
+			'menu_position' => 21,
+			'supports'     => array( 'title', 'editor', 'thumbnail' ),
+			'has_archive'  => false,
+			'rewrite'      => array(
+				'slug'       => 'agents',
+				'with_front' => false,
+			),
+			'show_in_rest' => true,
+		)
+	);
+}
+add_action( 'init', 'estatein_register_agent_cpt' );
+
+/**
+ * Register the `testimonial` post type.
+ *
+ * The title field holds the review's short headline ("Exceptional Service!"); the
+ * reviewer's name, location and quote are ACF fields (see inc/acf.php) so the title
+ * stays free for the headline the design actually shows above the stars.
+ */
+function estatein_register_testimonial_cpt() {
+	register_post_type(
+		'testimonial',
+		array(
+			'labels'       => array(
+				'name'               => __( 'Testimonials', 'estatein' ),
+				'singular_name'      => __( 'Testimonial', 'estatein' ),
+				'add_new_item'       => __( 'Add New Testimonial', 'estatein' ),
+				'edit_item'          => __( 'Edit Testimonial', 'estatein' ),
+				'new_item'           => __( 'New Testimonial', 'estatein' ),
+				'search_items'       => __( 'Search Testimonials', 'estatein' ),
+				'not_found'          => __( 'No testimonials found', 'estatein' ),
+				'not_found_in_trash' => __( 'No testimonials found in Trash', 'estatein' ),
+				'all_items'          => __( 'All Testimonials', 'estatein' ),
+				'featured_image'     => __( 'Client Photo', 'estatein' ),
+				'set_featured_image' => __( 'Set client photo', 'estatein' ),
+			),
+			'public'       => true,
+			'menu_icon'    => 'dashicons-format-quote',
+			'menu_position' => 22,
+			'supports'     => array( 'title', 'thumbnail' ),
+			'has_archive'  => 'testimonials',
+			'rewrite'      => array(
+				'slug'       => 'testimonials',
+				'with_front' => false,
+			),
+			'show_in_rest' => true,
+		)
+	);
+}
+add_action( 'init', 'estatein_register_testimonial_cpt' );
+
+/**
+ * Register the property taxonomies.
+ *
+ * All three are hierarchical. None of them actually needs parent/child nesting today,
+ * but 'hierarchical' is also what gives editors the checkbox-list meta box instead of
+ * the free-type tag entry field -- the right UI for picking from a fixed vocabulary
+ * (Villa/Apartment/..., For Sale/For Rent/Sold) rather than inventing new terms on a
+ * property-by-property basis.
+ */
+function estatein_register_property_taxonomies() {
+	register_taxonomy(
+		'property_type',
+		'property',
+		array(
+			'labels'            => array(
+				'name'          => __( 'Property Types', 'estatein' ),
+				'singular_name' => __( 'Property Type', 'estatein' ),
+				'search_items'  => __( 'Search Property Types', 'estatein' ),
+				'all_items'     => __( 'All Property Types', 'estatein' ),
+				'edit_item'     => __( 'Edit Property Type', 'estatein' ),
+				'update_item'   => __( 'Update Property Type', 'estatein' ),
+				'add_new_item'  => __( 'Add New Property Type', 'estatein' ),
+				'new_item_name' => __( 'New Property Type Name', 'estatein' ),
+				'menu_name'     => __( 'Property Types', 'estatein' ),
+			),
+			'hierarchical'      => true,
+			'public'            => true,
+			'show_admin_column' => true,
+			'show_in_rest'      => true,
+			'rewrite'           => array( 'slug' => 'property-type' ),
+		)
+	);
+
+	register_taxonomy(
+		'property_location',
+		'property',
+		array(
+			'labels'            => array(
+				'name'          => __( 'Locations', 'estatein' ),
+				'singular_name' => __( 'Location', 'estatein' ),
+				'search_items'  => __( 'Search Locations', 'estatein' ),
+				'all_items'     => __( 'All Locations', 'estatein' ),
+				'edit_item'     => __( 'Edit Location', 'estatein' ),
+				'update_item'   => __( 'Update Location', 'estatein' ),
+				'add_new_item'  => __( 'Add New Location', 'estatein' ),
+				'new_item_name' => __( 'New Location Name', 'estatein' ),
+				'menu_name'     => __( 'Locations', 'estatein' ),
+			),
+			'hierarchical'      => true,
+			'public'            => true,
+			'show_admin_column' => true,
+			'show_in_rest'      => true,
+			'rewrite'           => array( 'slug' => 'property-location' ),
+		)
+	);
+
+	register_taxonomy(
+		'property_status',
+		'property',
+		array(
+			'labels'            => array(
+				'name'          => __( 'Statuses', 'estatein' ),
+				'singular_name' => __( 'Status', 'estatein' ),
+				'search_items'  => __( 'Search Statuses', 'estatein' ),
+				'all_items'     => __( 'All Statuses', 'estatein' ),
+				'edit_item'     => __( 'Edit Status', 'estatein' ),
+				'update_item'   => __( 'Update Status', 'estatein' ),
+				'add_new_item'  => __( 'Add New Status', 'estatein' ),
+				'new_item_name' => __( 'New Status Name', 'estatein' ),
+				'menu_name'     => __( 'Statuses', 'estatein' ),
+			),
+			'hierarchical'      => true,
+			'public'            => true,
+			'show_admin_column' => true,
+			'show_in_rest'      => true,
+			'rewrite'           => array( 'slug' => 'property-status' ),
+		)
+	);
+}
+add_action( 'init', 'estatein_register_property_taxonomies' );

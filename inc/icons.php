@@ -85,6 +85,35 @@ function estatein_icon_registry() {
 			'path' => '<path fill="currentColor" d="M21 5.9a7 7 0 0 1-2 .56 3.5 3.5 0 0 0 1.53-1.93 7 7 0 0 1-2.22.85 3.49 3.49 0 0 0-5.95 3.18A9.9 9.9 0 0 1 5.2 4.92a3.49 3.49 0 0 0 1.08 4.66 3.5 3.5 0 0 1-1.58-.44v.05a3.49 3.49 0 0 0 2.8 3.42 3.5 3.5 0 0 1-1.58.06 3.49 3.49 0 0 0 3.26 2.42A7 7 0 0 1 3 16.53a9.87 9.87 0 0 0 5.35 1.57c6.42 0 9.93-5.32 9.93-9.93v-.45A7.1 7.1 0 0 0 21 5.9Z"/>',
 		),
 
+		'star' => array(
+			'path' => '<path fill="currentColor" d="m12 2 2.9 6.6 7.1.7-5.4 4.8 1.6 7-6.2-3.7-6.2 3.7 1.6-7-5.4-4.8 7.1-.7Z"/>',
+		),
+
+		/*
+		 * Property spec pictograms (bed / bath / area / type / pin). Generic UI
+		 * symbols, not brand elements, so hand-drawn to a consistent stroke style
+		 * rather than traced from the design like the logo mark.
+		 */
+		'bed' => array(
+			'path' => '<path fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" d="M3 18v-3.5A1.5 1.5 0 0 1 4.5 13H7a2 2 0 0 1 2 2v1M21 18v-3a2 2 0 0 0-2-2h-8M3 15h18M3 18v2M21 18v2"/>',
+		),
+
+		'bath' => array(
+			'path' => '<path fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" d="M4 12V8a2 2 0 0 1 4 0M4 12h16v3a4 4 0 0 1-4 4H8a4 4 0 0 1-4-4v-3ZM4 19v1M20 19v1"/>',
+		),
+
+		'building' => array(
+			'path' => '<path fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" d="M6 21V4a1 1 0 0 1 1-1h6a1 1 0 0 1 1 1v17M9 7h.01M12 7h.01M9 11h.01M12 11h.01M9 15h.01M12 15h.01M14 21v-5h5v5M6 21h13"/>',
+		),
+
+		'area' => array(
+			'path' => '<path fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" d="M4 9V5a1 1 0 0 1 1-1h4M20 9V5a1 1 0 0 0-1-1h-4M4 15v4a1 1 0 0 0 1 1h4M20 15v4a1 1 0 0 1-1 1h-4"/>',
+		),
+
+		'pin' => array(
+			'path' => '<path fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" d="M12 21s7-7.58 7-12A7 7 0 0 0 5 9c0 4.42 7 12 7 12Z"/><circle cx="12" cy="9" r="2.2" fill="none" stroke="currentColor" stroke-width="1.8"/>',
+		),
+
 		'youtube' => array(
 			'path' => '<path fill="currentColor" d="M21.55 7.9a2.5 2.5 0 0 0-1.76-1.77C18.23 5.7 12 5.7 12 5.7s-6.23 0-7.79.43A2.5 2.5 0 0 0 2.45 7.9 26.2 26.2 0 0 0 2 12a26.2 26.2 0 0 0 .45 4.1 2.5 2.5 0 0 0 1.76 1.77c1.56.43 7.79.43 7.79.43s6.23 0 7.79-.43a2.5 2.5 0 0 0 1.76-1.76A26.2 26.2 0 0 0 22 12a26.2 26.2 0 0 0-.45-4.1ZM10 15V9l5.2 3Z"/>',
 		),

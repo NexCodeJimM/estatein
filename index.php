@@ -4,8 +4,10 @@
  *
  * WordPress requires this file for a theme to be valid, and falls back to it whenever a
  * more specific template is absent. Phase 3 adds the specific templates (front-page,
- * archive-property, single-property, search, 404 and so on); until then every route
- * resolves here.
+ * archive-property, single-property, search, 404 and so on) with their own hero/filter
+ * markup; until then this still renders real content correctly for every route it
+ * currently serves -- including the property and testimonial archives, through the same
+ * card partials Phase 3 will reuse -- rather than a placeholder.
  *
  * @package Estatein
  */
@@ -15,6 +17,29 @@ if ( ! defined( 'ABSPATH' ) ) {
 }
 
 get_header();
+
+/**
+ * Which card partial (if any) renders this archive's posts, and which variant.
+ *
+ * @return array{0: string, 1: array}|null
+ */
+function estatein_index_card_for_context() {
+	if ( is_post_type_archive( 'property' ) ) {
+		return array( 'template-parts/cards/property-card', array( 'variant' => 'tag' ) );
+	}
+
+	if ( is_post_type_archive( 'testimonial' ) ) {
+		return array( 'template-parts/cards/testimonial-card', array() );
+	}
+
+	if ( is_home() || is_archive() || is_search() ) {
+		return array( 'template-parts/cards/post-card', array() );
+	}
+
+	return null;
+}
+
+$estatein_card = estatein_index_card_for_context();
 ?>
 
 <div class="container section">
@@ -32,34 +57,49 @@ get_header();
 			</header>
 		<?php endif; ?>
 
-		<div class="stack" style="--stack-gap: var(--space-2xl);">
-			<?php
-			while ( have_posts() ) :
-				the_post();
-				?>
-				<article <?php post_class( 'stack' ); ?>>
-					<?php if ( is_singular() ) : ?>
-						<h1><?php the_title(); ?></h1>
-					<?php else : ?>
-						<h2>
-							<a href="<?php the_permalink(); ?>"><?php the_title(); ?></a>
-						</h2>
-					<?php endif; ?>
+		<?php if ( ! is_singular() && $estatein_card ) : ?>
 
-					<div class="entry-content">
-						<?php
-						if ( is_singular() ) {
-							the_content();
-						} else {
-							the_excerpt();
-						}
-						?>
-					</div>
-				</article>
+			<div class="grid grid--3">
 				<?php
-			endwhile;
-			?>
-		</div>
+				while ( have_posts() ) :
+					the_post();
+					get_template_part( $estatein_card[0], null, $estatein_card[1] );
+				endwhile;
+				?>
+			</div>
+
+		<?php else : ?>
+
+			<div class="stack" style="--stack-gap: var(--space-2xl);">
+				<?php
+				while ( have_posts() ) :
+					the_post();
+					?>
+					<article <?php post_class( 'stack' ); ?>>
+						<?php if ( is_singular() ) : ?>
+							<h1><?php the_title(); ?></h1>
+						<?php else : ?>
+							<h2>
+								<a href="<?php the_permalink(); ?>"><?php the_title(); ?></a>
+							</h2>
+						<?php endif; ?>
+
+						<div class="entry-content">
+							<?php
+							if ( is_singular() ) {
+								the_content();
+							} else {
+								the_excerpt();
+							}
+							?>
+						</div>
+					</article>
+					<?php
+				endwhile;
+				?>
+			</div>
+
+		<?php endif; ?>
 
 		<?php
 		the_posts_pagination(

@@ -40,6 +40,8 @@ $estatein_modules = array(
 	'icons',         // Inline SVG icon registry.
 	'template-tags', // Shared presentation helpers (buttons, logo, menu trees).
 	'customizer',    // Site-wide chrome options.
+	'post-types',    // Property/agent/testimonial CPTs and property taxonomies.
+	'acf',           // Local-JSON field group wiring.
 );
 
 foreach ( $estatein_modules as $estatein_module ) {

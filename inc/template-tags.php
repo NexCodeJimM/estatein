@@ -308,3 +308,42 @@ function estatein_is_current_url( $url ) {
 
 	return $normalise( $url ) === $normalise( $current );
 }
+
+/**
+ * Format a number as a whole-dollar price string.
+ *
+ * Every price in the design is a bare whole-dollar figure ($550,000, no cents), so this
+ * intentionally does not handle decimals or other currencies -- adding either would be
+ * speculative for a site that has neither right now.
+ *
+ * @param int|float|string $amount Raw numeric value.
+ * @return string e.g. "$550,000".
+ */
+function estatein_format_price( $amount ) {
+	if ( '' === $amount || null === $amount ) {
+		return '';
+	}
+
+	return '$' . number_format_i18n( (float) $amount, 0 );
+}
+
+/**
+ * Get the first term name for a taxonomy on a post, or an empty string.
+ *
+ * Every card that shows a taxonomy pill (property type, location) only ever shows one,
+ * even though the taxonomies allow multiple terms -- this reflects that display
+ * decision rather than being a data-model limitation.
+ *
+ * @param int    $post_id  Post ID.
+ * @param string $taxonomy Taxonomy slug.
+ * @return string
+ */
+function estatein_get_primary_term_name( $post_id, $taxonomy ) {
+	$terms = get_the_terms( $post_id, $taxonomy );
+
+	if ( empty( $terms ) || is_wp_error( $terms ) ) {
+		return '';
+	}
+
+	return $terms[0]->name;
+}
