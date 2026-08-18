@@ -169,8 +169,14 @@ function estatein_get_logo( $args = array() ) {
 			)
 		);
 	} else {
-		$inner = estatein_get_icon( 'logo-mark', array( 'class' => 'site-logo__mark' ) )
-			. '<span class="site-logo__text">' . esc_html( get_bloginfo( 'name', 'display' ) ) . '</span>';
+		/*
+		 * The supplied logo.svg is a single lockup (mark + "Estatein" wordmark), so the
+		 * wordmark is part of the artwork rather than live text. The site name is kept
+		 * as visually-hidden text so the link still has an accessible name and the
+		 * Customizer's live site-title preview still has something to target.
+		 */
+		$inner = estatein_get_icon( 'logo', array( 'class' => 'site-logo__lockup' ) )
+			. '<span class="visually-hidden site-logo__text">' . esc_html( get_bloginfo( 'name', 'display' ) ) . '</span>';
 	}
 
 	if ( $is_home ) {
@@ -399,9 +405,14 @@ function estatein_carousel_open( $args = array() ) {
 /**
  * Close a carousel opened with estatein_carousel_open() and render its counter/controls.
  *
+ * The counter reads "01 of 60" -- the index of the first visible card out of the total
+ * number of cards, exactly as the comps show it. It is deliberately NOT a page count:
+ * the design pairs "01 of 60" with a 60-item set, so the number tracks cards, and the
+ * arrows step one card at a time to match.
+ *
  * @param array $args {
  *     @type int $total    Total item count.
- *     @type int $per_page How many items form one "page" for the counter. Default 3.
+ *     @type int $per_page How many items are visible at once on desktop. Default 3.
  * }
  */
 function estatein_carousel_close( $args = array() ) {
@@ -413,27 +424,19 @@ function estatein_carousel_close( $args = array() ) {
 		)
 	);
 
-	$pages = max( 1, (int) ceil( $args['total'] / max( 1, $args['per_page'] ) ) );
+	$total = max( 0, (int) $args['total'] );
 	?>
 		</div><!-- .carousel__track -->
 
-		<?php if ( $args['total'] > $args['per_page'] ) : ?>
+		<?php if ( $total > (int) $args['per_page'] ) : ?>
 			<div class="carousel__controls">
 				<span class="carousel__counter">
 					<?php
-					/*
-					 * $pages assumes the desktop 3-per-page layout. It is only ever seen as-is
-					 * without JavaScript; main.js immediately recalculates both numbers from
-					 * the track's actual width on load, since per-page varies by breakpoint
-					 * (1 mobile / 2 tablet / 3 desktop) and a stale total would otherwise let
-					 * the current page count exceed it (e.g. "04 of 02") once a user pages
-					 * forward on mobile.
-					 */
 					printf(
-						/* translators: 1: current page (zero-padded), 2: total pages (zero-padded). */
+						/* translators: 1: current item (zero-padded), 2: total items (zero-padded). */
 						esc_html__( '%1$s of %2$s', 'estatein' ),
-						'<span data-carousel-current>' . esc_html( str_pad( '1', 2, '0', STR_PAD_LEFT ) ) . '</span>',
-						'<span data-carousel-total>' . esc_html( str_pad( (string) $pages, 2, '0', STR_PAD_LEFT ) ) . '</span>'
+						'<span class="carousel__current" data-carousel-current>' . esc_html( str_pad( '1', 2, '0', STR_PAD_LEFT ) ) . '</span>',
+						'<span data-carousel-total>' . esc_html( str_pad( (string) $total, 2, '0', STR_PAD_LEFT ) ) . '</span>'
 					);
 					?>
 				</span>

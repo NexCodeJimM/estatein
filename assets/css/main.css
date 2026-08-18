@@ -663,9 +663,24 @@ hr {
 	gap: var(--space-2xs);
 }
 
-/* The header's own call to action is desktop-only; the panel repeats it on mobile. */
+/*
+ * The header's own call to action is desktop-only; the panel repeats it on mobile.
+ *
+ * It also sits one step DARKER than the header bar (#141414 on #1A1A1A) rather than
+ * using the default secondary treatment, which is the same colour as the bar and left
+ * it almost invisible. Sampled off the comp.
+ */
 .site-header__cta {
 	display: none;
+}
+
+.site-header__cta.btn--secondary {
+	background-color: var(--color-bg);
+}
+
+.site-header__cta.btn--secondary:hover,
+.site-header__cta.btn--secondary:focus-visible {
+	background-color: var(--color-surface-raised);
 }
 
 @media (min-width: 64rem) {
@@ -731,16 +746,11 @@ hr {
 	justify-self: start;
 }
 
-.site-logo__mark {
-	inline-size: 1.75rem;   /* 28px — matches the 390 comp. */
+/* The lockup is one SVG (mark + wordmark); only its width is set, height follows. */
+.site-logo__lockup {
+	inline-size: 6.25rem;   /* 100px at mobile */
 	block-size: auto;
-	color: var(--color-accent);
-}
-
-.site-logo__text {
-	font-size: 1.1875rem;   /* 19px */
-	font-weight: var(--weight-semibold);
-	letter-spacing: -0.01em;
+	color: var(--color-text);
 }
 
 .site-logo__image {
@@ -749,17 +759,13 @@ hr {
 }
 
 @media (min-width: 48rem) {
-	.site-logo__mark {
-		inline-size: 2rem;  /* 32px — matches the 1440 comp. */
-	}
-
-	.site-logo__text {
-		font-size: 1.375rem; /* 22px */
+	.site-logo__lockup {
+		inline-size: 7.125rem; /* 114px — the lockup's native width, matching the comp. */
 	}
 }
 
-.site-logo--sm .site-logo__mark {
-	inline-size: 1.5rem;
+.site-logo--sm .site-logo__lockup {
+	inline-size: 5.5rem;
 }
 
 /* --- Primary navigation --------------------------------------------------- */
@@ -1553,6 +1559,14 @@ hr {
 .carousel__track {
 	display: grid;
 	grid-auto-flow: column;
+	/*
+	 * The gap has to be declared here. The track deliberately does NOT carry the
+	 * generic .grid utility class (that would set grid-template-columns and break
+	 * grid-auto-columns -- see estatein_carousel_open), and dropping that class also
+	 * dropped the gap it used to supply, leaving every card butted against the next
+	 * with no spacing and a stray sliver of the following card poking past the edge.
+	 */
+	gap: var(--grid-gap);
 	grid-auto-columns: 100%;
 	overflow-x: auto;
 	overscroll-behavior-x: contain;
@@ -1761,20 +1775,36 @@ hr {
 .hero__badge-ring {
 	inline-size: 100%;
 	block-size: 100%;
-	animation: estatein-spin 16s linear infinite;
 }
 
-@keyframes estatein-spin {
-	to { transform: rotate(360deg); }
+/* Outer hairline ring -- stroke only, no fill, so the hero shows through. */
+.hero__badge-outline {
+	fill: none;
+	stroke: var(--color-border);
+	stroke-width: 1;
+}
+
+/* Inner disc sits one step lighter than the page, matching the comp. */
+.hero__badge-disc {
+	fill: var(--color-surface);
 }
 
 .hero__badge-text {
 	fill: var(--color-text);
-	font-size: 9.5px;
-	letter-spacing: 0.05em;
-	text-transform: uppercase;
+	font-size: 13px;
+	font-weight: var(--weight-medium);
+	letter-spacing: 0.14em;
 }
 
+/* The trailing sparkle is gold in the comp, not white like the rest of the text. */
+.hero__badge-sparkle {
+	fill: #FCE256;
+}
+
+/*
+ * The arrow sits on the SVG's own inner disc, so this element only needs to centre the
+ * glyph -- giving it a second background/border would double up the disc.
+ */
 .hero__badge-icon {
 	position: absolute;
 	inset-block-start: 50%;
@@ -1783,12 +1813,7 @@ hr {
 	display: flex;
 	align-items: center;
 	justify-content: center;
-	inline-size: 2.5rem;
-	block-size: 2.5rem;
-	border-radius: var(--radius-pill);
-	background-color: var(--color-surface);
 	color: var(--color-text);
-	border: 1px solid var(--color-border);
 }
 
 @media (min-width: 64rem) {
@@ -1857,16 +1882,34 @@ hr {
    16. Components — feature strip
    ========================================================================== */
 
+/*
+ * The strip is near full-bleed in the comps, not held inside the 1280 container: the
+ * cards run from ~16px of the viewport's left edge to ~16px of its right, with ~20px
+ * between them. Measured off the 1440 export.
+ */
+.feature-strip > .container {
+	max-inline-size: none;
+	padding-inline: 1rem;
+}
+
+.feature-strip .grid {
+	gap: 1.25rem;
+}
+
+/* Centre-aligned: icon centred above centred text, with the arrow pinned top-right. */
 .feature-strip__card {
 	position: relative;
 	display: flex;
 	flex-direction: column;
-	gap: var(--space-l);
-	padding: var(--space-l);
+	align-items: center;
+	justify-content: center;
+	gap: var(--space-m);
+	padding: var(--space-l) var(--space-m);
 	background-color: var(--color-surface);
 	border: 1px solid var(--color-border);
 	border-radius: var(--radius-card);
 	color: var(--color-text);
+	text-align: center;
 	text-decoration: none;
 	transition: border-color var(--transition-fast);
 }
@@ -1876,14 +1919,16 @@ hr {
 	color: var(--color-text);
 }
 
+/*
+ * No background or radius of its own -- the supplied PNGs already carry their own ring
+ * ornament, so wrapping them in a second circle double-ringed every icon.
+ */
 .feature-strip__icon {
 	display: inline-flex;
 	align-items: center;
 	justify-content: center;
-	inline-size: 3rem;
-	block-size: 3rem;
-	border-radius: var(--radius-pill);
-	background-color: var(--color-bg);
+	inline-size: 4rem;
+	block-size: 4rem;
 }
 
 .feature-strip__icon img {
@@ -1893,8 +1938,8 @@ hr {
 
 .feature-strip__corner {
 	position: absolute;
-	inset-block-start: var(--space-l);
-	inset-inline-end: var(--space-l);
+	inset-block-start: var(--space-m);
+	inset-inline-end: var(--space-m);
 	color: var(--color-text-muted);
 }
 

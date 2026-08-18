@@ -9,10 +9,16 @@ if ( ! defined( 'ABSPATH' ) ) {
 	exit;
 }
 
+/*
+ * The comps show "01 of 60" against the full catalogue, so the carousel carries every
+ * published listing rather than a truncated slice. Capped at 60 to keep one page's
+ * DOM bounded; images inside the cards are lazy-loaded, so off-screen cards cost
+ * markup only, not bandwidth.
+ */
 $estatein_query = new WP_Query(
 	array(
 		'post_type'      => 'property',
-		'posts_per_page' => 12,
+		'posts_per_page' => 60,
 		'no_found_rows'  => false,
 	)
 );

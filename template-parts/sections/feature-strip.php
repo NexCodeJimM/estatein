@@ -54,11 +54,11 @@ $estatein_features = array(
 					<span class="feature-strip__icon">
 						<img
 							src="<?php echo esc_url( ESTATEIN_URI . 'assets/images/icons/' . $estatein_feature['icon'] ); ?>"
-							width="48" height="48" alt="" loading="lazy"
+							width="83" height="82" alt="" loading="lazy"
 						>
 					</span>
 					<span class="feature-strip__corner" aria-hidden="true">
-						<?php estatein_icon( 'arrow-up-right', array( 'size' => 16 ) ); ?>
+						<?php estatein_icon( 'arrow-up-right', array( 'size' => 22 ) ); ?>
 					</span>
 					<span class="feature-strip__title"><?php echo esc_html( $estatein_feature['title'] ); ?></span>
 				</a>

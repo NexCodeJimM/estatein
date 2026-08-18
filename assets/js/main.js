@@ -326,72 +326,80 @@
 			return;
 		}
 
-		/** Scroll one track-width in the given direction. */
-		function scrollByPage( direction ) {
-			track.scrollBy( { left: direction * track.clientWidth, behavior: 'smooth' } );
+		/**
+		 * Width of one card plus the gap between cards.
+		 *
+		 * Read from the live DOM rather than assumed, because the number of visible
+		 * cards changes at each breakpoint (1 mobile / 2 tablet / 3 desktop).
+		 *
+		 * @return {number} Step distance in pixels.
+		 */
+		function cardStep() {
+			var first = track.children[ 0 ];
+
+			if ( ! first ) {
+				return track.clientWidth || 1;
+			}
+
+			var second = track.children[ 1 ];
+
+			// Distance between two adjacent card starts already includes the gap.
+			if ( second ) {
+				var delta = second.getBoundingClientRect().left - first.getBoundingClientRect().left;
+				if ( delta > 0 ) {
+					return delta;
+				}
+			}
+
+			return first.getBoundingClientRect().width || track.clientWidth || 1;
+		}
+
+		/** Scroll by exactly one card in the given direction. */
+		function scrollByCard( direction ) {
+			track.scrollBy( { left: direction * cardStep(), behavior: 'smooth' } );
 		}
 
 		if ( prev ) {
 			prev.removeAttribute( 'disabled' );
 			prev.addEventListener( 'click', function () {
-				scrollByPage( -1 );
+				scrollByCard( -1 );
 			} );
 		}
 
 		if ( next ) {
 			next.addEventListener( 'click', function () {
-				scrollByPage( 1 );
+				scrollByCard( 1 );
 			} );
 		}
 
 		/**
-		 * Update the counter and the prev/next disabled state from scroll position.
+		 * Sync the "N of M" counter and the prev/next disabled state to scroll position.
+		 *
 		 * Debounced with a timer rather than run on every scroll event, which can fire
 		 * dozens of times per frame during a smooth-scroll animation.
-		 *
-		 * Both the current page AND the total are recomputed from the track's actual
-		 * width every time, not just read from the server-rendered value -- per-page
-		 * changes at each breakpoint (1 mobile / 2 tablet / 3 desktop), so a fixed
-		 * server-rendered total would drift out of sync with reality (e.g. showing
-		 * "04 of 02" on mobile once a user paged past the desktop-assumed total).
 		 */
 		var scrollTimer = null;
 
 		function syncFromScroll() {
-			var pageWidth = track.clientWidth || 1;
-			/*
-			 * Math.ceil, not Math.round: a trailing partial page (e.g. 4 cards at 3 per
-			 * page = 1 full page + 1 leftover card) is still a real page a user needs to
-			 * reach. Rounding it down to the nearest whole page disables Next one page
-			 * early and strands that last card behind a disabled button.
-			 */
-			var totalPages = Math.max( 1, Math.ceil( track.scrollWidth / pageWidth ) );
+			var step = cardStep();
+			var total = track.children.length;
 
 			var atStart = track.scrollLeft <= 1;
 			var atEnd = track.scrollLeft >= track.scrollWidth - track.clientWidth - 1;
 
-			/*
-			 * A partial trailing page means the true max scrollLeft is less than a full
-			 * pageWidth multiple, so naively dividing scrollLeft by pageWidth under-counts
-			 * right at that boundary (e.g. sitting at the true scroll end could still
-			 * divide out to page 1 of 2). Anchoring the start/end boundaries explicitly
-			 * and only dividing for the pages in between avoids that.
-			 */
-			var page;
-			if ( atEnd ) {
-				page = totalPages;
-			} else if ( atStart ) {
-				page = 1;
-			} else {
-				page = Math.min( totalPages, Math.round( track.scrollLeft / pageWidth ) + 1 );
+			// Index of the leading visible card, 1-based.
+			var index = Math.min( total, Math.round( track.scrollLeft / step ) + 1 );
+
+			if ( atStart ) {
+				index = 1;
 			}
 
 			if ( currentEl ) {
-				currentEl.textContent = String( page ).padStart( 2, '0' );
+				currentEl.textContent = String( index ).padStart( 2, '0' );
 			}
 
 			if ( totalEl ) {
-				totalEl.textContent = String( totalPages ).padStart( 2, '0' );
+				totalEl.textContent = String( total ).padStart( 2, '0' );
 			}
 
 			if ( prev ) {
@@ -399,13 +407,20 @@
 			}
 
 			if ( next ) {
-				next.disabled = atEnd || totalPages <= 1;
+				next.disabled = atEnd;
 			}
 		}
 
 		track.addEventListener( 'scroll', function () {
 			window.clearTimeout( scrollTimer );
 			scrollTimer = window.setTimeout( syncFromScroll, 100 );
+		} );
+
+		// Recompute on resize: the step size changes with the breakpoint.
+		var resizeTimer = null;
+		window.addEventListener( 'resize', function () {
+			window.clearTimeout( resizeTimer );
+			resizeTimer = window.setTimeout( syncFromScroll, 150 );
 		} );
 
 		syncFromScroll();

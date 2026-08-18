@@ -67,18 +67,34 @@ $estatein_stats = array(
 			</div>
 
 			<div class="hero__badge" aria-hidden="true">
-				<svg class="hero__badge-ring" viewBox="0 0 120 120">
+				<?php
+				/*
+				 * Static, not spinning. The comps show a fixed badge; an earlier pass added a
+				 * rotation that was never in the design.
+				 *
+				 * Geometry and colours measured off the 1920 comp: outer ring r=86 stroked
+				 * #262626, text on a r=62 path, inner disc r=37.5 filled #1A1A1A, and the
+				 * trailing sparkle rendered in the design's gold rather than inheriting white.
+				 */
+				?>
+				<svg class="hero__badge-ring" viewBox="0 0 174 174" xmlns="http://www.w3.org/2000/svg">
 					<defs>
-						<path id="<?php echo esc_attr( $estatein_badge_path_id ); ?>" d="M60,60 m-46,0 a46,46 0 1,1 92,0 a46,46 0 1,1 -92,0" />
+						<path id="<?php echo esc_attr( $estatein_badge_path_id ); ?>" d="M87,87 m-62,0 a62,62 0 1,1 124,0 a62,62 0 1,1 -124,0" />
 					</defs>
+
+					<circle class="hero__badge-outline" cx="87" cy="87" r="86" />
+					<circle class="hero__badge-disc" cx="87" cy="87" r="37.5" />
+
 					<text class="hero__badge-text">
-						<textPath href="#<?php echo esc_attr( $estatein_badge_path_id ); ?>" startOffset="0%">
-							<?php esc_html_e( 'Discover Your Dream Property ✦ Discover Your Dream Property ✦ ', 'estatein' ); ?>
+						<textPath href="#<?php echo esc_attr( $estatein_badge_path_id ); ?>" startOffset="8%">
+							<?php esc_html_e( 'Discover Your Dream Property', 'estatein' ); ?>
+							<tspan class="hero__badge-sparkle">&#10022;</tspan>
 						</textPath>
 					</text>
 				</svg>
+
 				<span class="hero__badge-icon">
-					<?php estatein_icon( 'arrow-up-right', array( 'size' => 20 ) ); ?>
+					<?php estatein_icon( 'arrow-up-right', array( 'size' => 22 ) ); ?>
 				</span>
 			</div>
 		</div>
