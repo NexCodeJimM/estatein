@@ -1,0 +1,24 @@
+/*
+Theme Name:  Estatein
+Theme URI:   https://growmodo-trial.local/
+Author:      Ron Jimuel Mendoza
+Author URI:  https://growmodo-trial.local/
+Description: Custom real estate theme built from scratch — no page builder, no CSS framework, no jQuery. Vanilla PHP, CSS custom properties and ES6 only. Ships custom post types for properties, agents and testimonials, ACF-free-compatible field groups registered in PHP, and an accessible dark UI. Advanced Custom Fields (free) is the only plugin dependency, and the theme degrades gracefully without it.
+Version:     1.0.0
+Requires at least: 6.5
+Tested up to: 7.0
+Requires PHP: 8.0
+License:     GNU General Public License v2 or later
+License URI: https://www.gnu.org/licenses/gpl-2.0.html
+Text Domain: estatein
+Tags:        real-estate, custom-post-types, accessibility-ready, dark-mode, block-styles, translation-ready
+*/
+
+/*
+ * This file exists only for the WordPress theme header above -- it is required to be here
+ * and to be named style.css, but WordPress never needs to load it.
+ *
+ * All real styling lives in assets/css/main.css, which is enqueued from inc/enqueue.php
+ * with filemtime() cache-busting. Keeping style.css empty means the theme never ships two
+ * competing stylesheets, and the cascade has exactly one entry point.
+ */
