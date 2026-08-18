@@ -63,7 +63,15 @@ $estatein_twitter = function_exists( 'get_field' ) ? get_field( 'social_twitter'
 		estatein_button(
 			array(
 				'label'       => __( 'Say Hello 👋', 'estatein' ),
-				'url'         => 'mailto:' . antispambot( $estatein_email ),
+				/*
+					 * Not antispambot()-wrapped: estatein_get_button() passes this through
+					 * esc_url(), and esc_url() normalizes HTML entities back to plain
+					 * characters as part of URL sanitisation -- so an antispambot() call
+					 * here would be unwound right back to a plain-text address anyway,
+					 * with no obfuscation benefit. Confirmed by checking the rendered
+					 * href directly.
+					 */
+					'url'         => 'mailto:' . $estatein_email,
 				'variant'     => 'secondary',
 				'icon'        => 'send',
 				'class'       => 'agent-card__contact',

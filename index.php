@@ -53,7 +53,7 @@ $estatein_card = estatein_index_card_for_context();
 		if ( ! is_singular() ) :
 			?>
 			<header class="page-header stack">
-				<h1><?php echo esc_html( wp_get_document_title() ); ?></h1>
+				<h1><?php echo wp_kses_post( get_the_archive_title() ); ?></h1>
 			</header>
 		<?php endif; ?>
 

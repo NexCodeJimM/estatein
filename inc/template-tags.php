@@ -347,3 +347,124 @@ function estatein_get_primary_term_name( $post_id, $taxonomy ) {
 
 	return $terms[0]->name;
 }
+
+/**
+ * Open a scroll-snap carousel: Featured Properties, Testimonials, FAQ, Valued Clients.
+ *
+ * The track is a native horizontally-scrollable element -- swipeable on touch,
+ * shift-scrollable on a trackpad/wheel, and every card inside remains a normal
+ * Tab-reachable link that scrolls into view on focus -- so the content is fully
+ * reachable with JavaScript disabled. main.js progressively enhances the prev/next
+ * buttons and keeps the "01 of N" counter in sync with scroll position; without JS the
+ * buttons are simply inert and the counter stays at its server-rendered value.
+ *
+ * .carousel__track carries its own grid-auto-flow: column layout with responsive
+ * grid-auto-columns sizing (1 card per page on mobile, 2 at tablet, 3 at desktop) --
+ * it must NOT also carry the generic .grid / .grid--N utility classes. Those set
+ * grid-template-columns, which creates explicit column tracks; with exactly as many
+ * explicit columns as cards, grid-auto-columns (which only sizes *implicit* tracks)
+ * never applies, and every card is silently squeezed into a 1fr share of the
+ * container instead of a full carousel page -- which is exactly as broken as it
+ * sounds. Confirmed by hitting it directly: cards were rendering ~114px wide with
+ * their text wrapped almost one character per line.
+ *
+ * Always pair with estatein_carousel_close().
+ *
+ * @param array $args {
+ *     @type string $id      Unique id for this carousel instance.
+ *     @type int    $columns Desktop cards-per-page: 2 or 3 (default). Only ever
+ *                           adjusts grid-auto-columns via a track modifier class --
+ *                           never grid-template-columns, which is what broke this
+ *                           before (see the note above).
+ * }
+ */
+function estatein_carousel_open( $args = array() ) {
+	$args = wp_parse_args(
+		$args,
+		array(
+			'id'      => 'carousel-' . wp_unique_id(),
+			'columns' => 3,
+		)
+	);
+
+	$modifier = ( 2 === (int) $args['columns'] ) ? ' carousel__track--cols-2' : '';
+
+	printf(
+		'<div class="carousel" data-carousel id="%1$s"><div class="carousel__track%2$s" data-carousel-track>',
+		esc_attr( $args['id'] ),
+		esc_attr( $modifier )
+	);
+}
+
+/**
+ * Close a carousel opened with estatein_carousel_open() and render its counter/controls.
+ *
+ * @param array $args {
+ *     @type int $total    Total item count.
+ *     @type int $per_page How many items form one "page" for the counter. Default 3.
+ * }
+ */
+function estatein_carousel_close( $args = array() ) {
+	$args = wp_parse_args(
+		$args,
+		array(
+			'total'    => 0,
+			'per_page' => 3,
+		)
+	);
+
+	$pages = max( 1, (int) ceil( $args['total'] / max( 1, $args['per_page'] ) ) );
+	?>
+		</div><!-- .carousel__track -->
+
+		<?php if ( $args['total'] > $args['per_page'] ) : ?>
+			<div class="carousel__controls">
+				<span class="carousel__counter">
+					<?php
+					/*
+					 * $pages assumes the desktop 3-per-page layout. It is only ever seen as-is
+					 * without JavaScript; main.js immediately recalculates both numbers from
+					 * the track's actual width on load, since per-page varies by breakpoint
+					 * (1 mobile / 2 tablet / 3 desktop) and a stale total would otherwise let
+					 * the current page count exceed it (e.g. "04 of 02") once a user pages
+					 * forward on mobile.
+					 */
+					printf(
+						/* translators: 1: current page (zero-padded), 2: total pages (zero-padded). */
+						esc_html__( '%1$s of %2$s', 'estatein' ),
+						'<span data-carousel-current>' . esc_html( str_pad( '1', 2, '0', STR_PAD_LEFT ) ) . '</span>',
+						'<span data-carousel-total>' . esc_html( str_pad( (string) $pages, 2, '0', STR_PAD_LEFT ) ) . '</span>'
+					);
+					?>
+				</span>
+
+				<div class="carousel__buttons">
+					<?php
+					estatein_button(
+						array(
+							'sr_label' => __( 'Previous', 'estatein' ),
+							'variant'  => 'secondary',
+							'icon'     => 'arrow-right',
+							'class'    => 'carousel__prev',
+							'attrs'    => array(
+								'data-carousel-prev' => 'true',
+								'disabled'           => 'disabled',
+							),
+						)
+					);
+					estatein_button(
+						array(
+							'sr_label' => __( 'Next', 'estatein' ),
+							'variant'  => 'secondary',
+							'icon'     => 'arrow-right',
+							'class'    => 'carousel__next',
+							'attrs'    => array( 'data-carousel-next' => 'true' ),
+						)
+					);
+					?>
+				</div>
+			</div>
+		<?php endif; ?>
+	</div><!-- .carousel -->
+	<?php
+}

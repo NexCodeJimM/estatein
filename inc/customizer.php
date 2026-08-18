@@ -53,6 +53,9 @@ function estatein_option_defaults() {
 		'estatein_social_linkedin'        => '',
 		'estatein_social_twitter'         => '',
 		'estatein_social_youtube'         => '',
+
+		// Home hero image (the one genuinely photographic slot the theme exposes).
+		'estatein_hero_image'             => '',
 	);
 }
 
@@ -212,6 +215,35 @@ function estatein_customize_register( $wp_customize ) {
 	$add( 'estatein_social_linkedin', 'estatein_social', esc_html__( 'LinkedIn URL', 'estatein' ), 'url' );
 	$add( 'estatein_social_twitter', 'estatein_social', esc_html__( 'Twitter URL', 'estatein' ), 'url' );
 	$add( 'estatein_social_youtube', 'estatein_social', esc_html__( 'YouTube URL', 'estatein' ), 'url' );
+
+	/* --- Home hero image --------------------------------------------------- */
+	$wp_customize->add_section(
+		'estatein_hero',
+		array(
+			'title' => esc_html__( 'Home Hero Image', 'estatein' ),
+			'panel' => 'estatein_options',
+		)
+	);
+
+	$wp_customize->add_setting(
+		'estatein_hero_image',
+		array(
+			'default'           => '',
+			'sanitize_callback' => 'esc_url_raw',
+			'transport'         => 'refresh',
+		)
+	);
+
+	$wp_customize->add_control(
+		new WP_Customize_Image_Control(
+			$wp_customize,
+			'estatein_hero_image',
+			array(
+				'label'   => esc_html__( 'Hero Image', 'estatein' ),
+				'section' => 'estatein_hero',
+			)
+		)
+	);
 
 	// Live-preview the site title inside the logo lockup instead of reloading the frame.
 	$blogname = $wp_customize->get_setting( 'blogname' );

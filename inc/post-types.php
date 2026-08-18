@@ -215,3 +215,140 @@ function estatein_register_property_taxonomies() {
 	);
 }
 add_action( 'init', 'estatein_register_property_taxonomies' );
+
+/**
+ * Register the `faq` post type.
+ *
+ * The design shows the same three questions verbatim on both Home and the single
+ * property page, and offers a "View All FAQ's" button -- real repeated content with an
+ * implied archive, not a per-page one-off. Modelled as its own lightweight CPT (title =
+ * question, an `answer` ACF field) rather than duplicating the copy in two templates,
+ * the same reasoning already applied to `testimonial`.
+ */
+function estatein_register_faq_cpt() {
+	register_post_type(
+		'faq',
+		array(
+			'labels'       => array(
+				'name'               => __( 'FAQs', 'estatein' ),
+				'singular_name'      => __( 'FAQ', 'estatein' ),
+				'add_new_item'       => __( 'Add New FAQ', 'estatein' ),
+				'edit_item'          => __( 'Edit FAQ', 'estatein' ),
+				'new_item'           => __( 'New FAQ', 'estatein' ),
+				'search_items'       => __( 'Search FAQs', 'estatein' ),
+				'not_found'          => __( 'No FAQs found', 'estatein' ),
+				'not_found_in_trash' => __( 'No FAQs found in Trash', 'estatein' ),
+				'all_items'          => __( 'All FAQs', 'estatein' ),
+			),
+			'public'       => true,
+			'menu_icon'    => 'dashicons-editor-help',
+			'menu_position' => 23,
+			'supports'     => array( 'title' ),
+			'has_archive'  => 'faqs',
+			'rewrite'      => array(
+				'slug'       => 'faqs',
+				'with_front' => false,
+			),
+			'show_in_rest' => true,
+		)
+	);
+}
+add_action( 'init', 'estatein_register_faq_cpt' );
+
+/**
+ * Query tweaks for the property archive.
+ *
+ * 9 per page keeps the 3-column grid free of an orphaned partial row on common item
+ * counts, and applies the archive's taxonomy/search filters from properties-hero.php's
+ * GET form -- WordPress does not wire arbitrary query args to taxonomy filtering on its
+ * own.
+ *
+ * @param WP_Query $query The query being modified.
+ */
+function estatein_property_archive_query( $query ) {
+	if ( is_admin() || ! $query->is_main_query() ) {
+		return;
+	}
+
+	if ( ! $query->is_post_type_archive( 'property' ) && ! $query->is_tax( array( 'property_type', 'property_location', 'property_status' ) ) ) {
+		return;
+	}
+
+	$query->set( 'posts_per_page', 9 );
+
+	$tax_query = array();
+
+	// phpcs:ignore WordPress.Security.NonceVerification.Recommended -- Read-only GET filter, nothing is written.
+	if ( ! empty( $_GET['property_location'] ) ) {
+		$tax_query[] = array(
+			'taxonomy' => 'property_location',
+			// phpcs:ignore WordPress.Security.NonceVerification.Recommended -- Sanitized below.
+			'field'    => 'slug',
+			'terms'    => sanitize_title( wp_unslash( $_GET['property_location'] ) ),
+		);
+	}
+
+	// phpcs:ignore WordPress.Security.NonceVerification.Recommended -- Read-only GET filter, nothing is written.
+	if ( ! empty( $_GET['property_type'] ) ) {
+		$tax_query[] = array(
+			'taxonomy' => 'property_type',
+			'field'    => 'slug',
+			// phpcs:ignore WordPress.Security.NonceVerification.Recommended -- Sanitized below.
+			'terms'    => sanitize_title( wp_unslash( $_GET['property_type'] ) ),
+		);
+	}
+
+	if ( $tax_query ) {
+		$query->set( 'tax_query', $tax_query );
+	}
+}
+add_action( 'pre_get_posts', 'estatein_property_archive_query' );
+
+/**
+ * Keep the document title correct when the property search bar is submitted with
+ * every field left blank except a taxonomy filter.
+ *
+ * The search form (properties-hero.php) always posts a `s` field so free-text search
+ * works, but an empty `s=` in the URL is still enough for WordPress to flip
+ * is_search() to true -- confirmed directly against this install, not assumed -- which
+ * overwrites the title with "Search Results for " even though we are still squarely on
+ * the property archive with only a taxonomy filter applied. This corrects the title in
+ * that specific case; a real, non-empty search still gets the normal search title.
+ *
+ * @param array $title Document title parts.
+ * @return array
+ */
+function estatein_fix_property_filter_title( $title ) {
+	if ( is_search() && '' === get_search_query() && is_post_type_archive( 'property' ) ) {
+		$title['title'] = post_type_archive_title( '', false );
+	}
+
+	return $title;
+}
+add_filter( 'document_title_parts', 'estatein_fix_property_filter_title' );
+
+/**
+ * Strip the generic "Archives: " prefix from post type archive titles.
+ *
+ * Confirmed directly against this WordPress version: get_the_archive_title() prefixes
+ * post type archives with "Archives: " (e.g. "Archives: FAQs"), not just taxonomy/
+ * category/tag archives as documented -- the design's archive headings are plain
+ * ("FAQs", "Testimonials"), so this strips it back to the bare label. Category/tag/
+ * author archive titles are untouched.
+ *
+ * @param string $title Archive title.
+ * @return string
+ */
+function estatein_clean_post_type_archive_title( $title ) {
+	if ( is_post_type_archive() ) {
+		// $display=false: without it, post_type_archive_title() ECHOES the title
+		// directly (its own default behaviour) and returns null -- which silently
+		// duplicated the heading on the page and fed null into wp_kses_post()
+		// downstream, surfacing as a PHP deprecation notice. Caught by sweeping every
+		// route with WP_DEBUG on, not assumed.
+		$title = post_type_archive_title( '', false );
+	}
+
+	return $title;
+}
+add_filter( 'get_the_archive_title', 'estatein_clean_post_type_archive_title' );

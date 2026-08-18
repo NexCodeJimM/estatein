@@ -304,6 +304,167 @@
 	}
 
 	/* =====================================================================
+	 * 4. Carousels (Featured Properties, Testimonials, FAQ, Valued Clients)
+	 * ===================================================================== */
+
+	/**
+	 * Wire one carousel's prev/next buttons and keep its "N of N" counter in sync.
+	 *
+	 * The track itself needs no JS to be usable -- it is a native scroll container.
+	 * This only adds the button convenience and the live counter on top.
+	 *
+	 * @param {Element} root A [data-carousel] element.
+	 */
+	function initCarousel( root ) {
+		var track = root.querySelector( '[data-carousel-track]' );
+		var prev = root.querySelector( '[data-carousel-prev]' );
+		var next = root.querySelector( '[data-carousel-next]' );
+		var currentEl = root.querySelector( '[data-carousel-current]' );
+		var totalEl = root.querySelector( '[data-carousel-total]' );
+
+		if ( ! track ) {
+			return;
+		}
+
+		/** Scroll one track-width in the given direction. */
+		function scrollByPage( direction ) {
+			track.scrollBy( { left: direction * track.clientWidth, behavior: 'smooth' } );
+		}
+
+		if ( prev ) {
+			prev.removeAttribute( 'disabled' );
+			prev.addEventListener( 'click', function () {
+				scrollByPage( -1 );
+			} );
+		}
+
+		if ( next ) {
+			next.addEventListener( 'click', function () {
+				scrollByPage( 1 );
+			} );
+		}
+
+		/**
+		 * Update the counter and the prev/next disabled state from scroll position.
+		 * Debounced with a timer rather than run on every scroll event, which can fire
+		 * dozens of times per frame during a smooth-scroll animation.
+		 *
+		 * Both the current page AND the total are recomputed from the track's actual
+		 * width every time, not just read from the server-rendered value -- per-page
+		 * changes at each breakpoint (1 mobile / 2 tablet / 3 desktop), so a fixed
+		 * server-rendered total would drift out of sync with reality (e.g. showing
+		 * "04 of 02" on mobile once a user paged past the desktop-assumed total).
+		 */
+		var scrollTimer = null;
+
+		function syncFromScroll() {
+			var pageWidth = track.clientWidth || 1;
+			/*
+			 * Math.ceil, not Math.round: a trailing partial page (e.g. 4 cards at 3 per
+			 * page = 1 full page + 1 leftover card) is still a real page a user needs to
+			 * reach. Rounding it down to the nearest whole page disables Next one page
+			 * early and strands that last card behind a disabled button.
+			 */
+			var totalPages = Math.max( 1, Math.ceil( track.scrollWidth / pageWidth ) );
+
+			var atStart = track.scrollLeft <= 1;
+			var atEnd = track.scrollLeft >= track.scrollWidth - track.clientWidth - 1;
+
+			/*
+			 * A partial trailing page means the true max scrollLeft is less than a full
+			 * pageWidth multiple, so naively dividing scrollLeft by pageWidth under-counts
+			 * right at that boundary (e.g. sitting at the true scroll end could still
+			 * divide out to page 1 of 2). Anchoring the start/end boundaries explicitly
+			 * and only dividing for the pages in between avoids that.
+			 */
+			var page;
+			if ( atEnd ) {
+				page = totalPages;
+			} else if ( atStart ) {
+				page = 1;
+			} else {
+				page = Math.min( totalPages, Math.round( track.scrollLeft / pageWidth ) + 1 );
+			}
+
+			if ( currentEl ) {
+				currentEl.textContent = String( page ).padStart( 2, '0' );
+			}
+
+			if ( totalEl ) {
+				totalEl.textContent = String( totalPages ).padStart( 2, '0' );
+			}
+
+			if ( prev ) {
+				prev.disabled = atStart;
+			}
+
+			if ( next ) {
+				next.disabled = atEnd || totalPages <= 1;
+			}
+		}
+
+		track.addEventListener( 'scroll', function () {
+			window.clearTimeout( scrollTimer );
+			scrollTimer = window.setTimeout( syncFromScroll, 100 );
+		} );
+
+		syncFromScroll();
+	}
+
+	function initCarousels() {
+		var carousels = document.querySelectorAll( '[data-carousel]' );
+
+		Array.prototype.forEach.call( carousels, initCarousel );
+	}
+
+	/* =====================================================================
+	 * 5. Office location filter (Contact page)
+	 * ===================================================================== */
+
+	/**
+	 * Filter the office cards by category.
+	 *
+	 * Safe no-JS fallback: every office card is server-rendered visible with no
+	 * hidden attribute, so a JS-less visitor simply sees the unfiltered full list --
+	 * never a filter UI they have no way to operate.
+	 */
+	function initOfficeFilter() {
+		var root = document.querySelector( '[data-office-filter]' );
+
+		if ( ! root ) {
+			return;
+		}
+
+		var buttons = root.querySelectorAll( '[data-office-filter-btn]' );
+		var cards = document.querySelectorAll( '[data-office-category]' );
+		var empty = document.querySelector( '[data-office-empty]' );
+
+		Array.prototype.forEach.call( buttons, function ( button ) {
+			button.addEventListener( 'click', function () {
+				var filter = button.getAttribute( 'data-filter' );
+				var visibleCount = 0;
+
+				Array.prototype.forEach.call( buttons, function ( b ) {
+					b.classList.toggle( 'is-active', b === button );
+					b.setAttribute( 'aria-pressed', b === button ? 'true' : 'false' );
+				} );
+
+				Array.prototype.forEach.call( cards, function ( card ) {
+					var matches = 'all' === filter || card.getAttribute( 'data-office-category' ) === filter;
+					card.hidden = ! matches;
+					if ( matches ) {
+						visibleCount++;
+					}
+				} );
+
+				if ( empty ) {
+					empty.hidden = visibleCount > 0;
+				}
+			} );
+		} );
+	}
+
+	/* =====================================================================
 	 * Boot
 	 * ===================================================================== */
 
@@ -311,6 +472,8 @@
 		initAnnouncement();
 		initMobileNav();
 		initStickyHeader();
+		initCarousels();
+		initOfficeFilter();
 	}
 
 	// The script is deferred, so the DOM is parsed; the guard covers a stray sync load.

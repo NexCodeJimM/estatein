@@ -114,6 +114,14 @@ function estatein_icon_registry() {
 			'path' => '<path fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" d="M12 21s7-7.58 7-12A7 7 0 0 0 5 9c0 4.42 7 12 7 12Z"/><circle cx="12" cy="9" r="2.2" fill="none" stroke="currentColor" stroke-width="1.8"/>',
 		),
 
+		'chart' => array(
+			'path' => '<path fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" d="M4 20V10M10 20V4M16 20v-7M21 20H3"/>',
+		),
+
+		'bulb' => array(
+			'path' => '<path fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" d="M9 18h6M10 21h4M8 14a5 5 0 1 1 8 0c-.7.8-1.5 1.6-1.7 2.6a1 1 0 0 1-1 .8h-2.6a1 1 0 0 1-1-.8c-.2-1-1-1.8-1.7-2.6Z"/>',
+		),
+
 		'youtube' => array(
 			'path' => '<path fill="currentColor" d="M21.55 7.9a2.5 2.5 0 0 0-1.76-1.77C18.23 5.7 12 5.7 12 5.7s-6.23 0-7.79.43A2.5 2.5 0 0 0 2.45 7.9 26.2 26.2 0 0 0 2 12a26.2 26.2 0 0 0 .45 4.1 2.5 2.5 0 0 0 1.76 1.77c1.56.43 7.79.43 7.79.43s6.23 0 7.79-.43a2.5 2.5 0 0 0 1.76-1.76A26.2 26.2 0 0 0 22 12a26.2 26.2 0 0 0-.45-4.1ZM10 15V9l5.2 3Z"/>',
 		),

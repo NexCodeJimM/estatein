@@ -1,0 +1,43 @@
+{
+    "key": "group_faq_details",
+    "title": "FAQ Details",
+    "fields": [
+        {
+            "key": "field_faq_answer",
+            "label": "Answer",
+            "name": "answer",
+            "type": "textarea",
+            "instructions": "Plain text -- rendered as-is, no auto-formatting.",
+            "required": 1,
+            "conditional_logic": 0,
+            "wrapper": {
+                "width": "",
+                "class": "",
+                "id": ""
+            },
+            "default_value": "",
+            "maxlength": "",
+            "placeholder": "",
+            "rows": 4,
+            "new_lines": ""
+        }
+    ],
+    "location": [
+        [
+            {
+                "param": "post_type",
+                "operator": "==",
+                "value": "faq"
+            }
+        ]
+    ],
+    "menu_order": 3,
+    "position": "normal",
+    "style": "default",
+    "label_placement": "top",
+    "instruction_placement": "label",
+    "hide_on_screen": "",
+    "active": true,
+    "description": "",
+    "show_in_rest": 0
+}
