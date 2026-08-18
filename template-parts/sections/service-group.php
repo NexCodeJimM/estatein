@@ -28,9 +28,7 @@ if ( empty( $args['heading'] ) || empty( $args['items'] ) ) {
 ?>
 <section class="section section--tight" aria-labelledby="<?php echo esc_attr( $args['id'] ); ?>-heading" id="<?php echo esc_attr( $args['id'] ); ?>">
 	<div class="container">
-		<span class="eyebrow" aria-hidden="true">
-			<?php estatein_icon( 'star', array( 'size' => 14 ) ); ?>
-		</span>
+		<span class="eyebrow" aria-hidden="true"><?php estatein_section_spark(); ?></span>
 		<h2 id="<?php echo esc_attr( $args['id'] ); ?>-heading"><?php echo esc_html( $args['heading'] ); ?></h2>
 		<?php if ( ! empty( $args['lead'] ) ) : ?>
 			<p class="section-header__lead" style="max-inline-size: 70ch;"><?php echo esc_html( $args['lead'] ); ?></p>

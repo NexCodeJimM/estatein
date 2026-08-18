@@ -39,14 +39,15 @@ function estatein_icon_registry() {
 	$icons = array(
 
 		/*
-		 * The Estatein mark: two petals over a shared bowl, with a notch at the midpoint.
-		 * Traced from design-refs/ and rebuilt as smooth curves. This is the fallback --
-		 * an editor who uploads a real logo under Appearance > Customize > Site Identity
-		 * replaces it (see estatein_the_logo()).
+		 * The Estatein mark: exact vector paths from the client-supplied logo.svg (four
+		 * quarter-circle petals meeting at a shared centre point), not a hand traced
+		 * approximation -- replaced after the client provided the real asset.
+		 * This is also the fallback if an editor never uploads a real logo under
+		 * Appearance > Customize > Site Identity (see estatein_get_logo()).
 		 */
 		'logo-mark' => array(
-			'viewbox' => '0 0 40 41',
-			'path'    => '<path fill="currentColor" d="M0 0h5c7 .3 12.4 6 14.2 15.6l.8-.8V0h5c7 .3 12.4 6 14.2 15.6V24a19.6 16.8 0 0 1-39.2 0V0Z"/>',
+			'viewbox' => '0 0 35 34',
+			'path'    => '<path fill="currentColor" d="M17.3333 34C7.94555 34 0.333328 26.3878 0.333328 17H17.3333V34Z"/><path fill="currentColor" d="M0.333328 0C9.72111 0 17.3333 7.61222 17.3333 17H0.333328V0Z"/><path fill="currentColor" d="M17.3333 34C26.7211 34 34.3333 26.3878 34.3333 17H17.3333V34Z"/><path fill="currentColor" d="M34.3333 17C34.3333 7.61222 26.7211 0 17.3333 0V17H34.3333Z"/>',
 		),
 
 		'menu' => array(

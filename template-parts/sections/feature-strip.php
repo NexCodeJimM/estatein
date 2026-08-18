@@ -18,24 +18,29 @@ $estatein_properties_url = get_post_type_archive_link( 'property' );
 $estatein_services_url   = get_permalink( get_page_by_path( 'services' ) );
 $estatein_about_url      = get_permalink( get_page_by_path( 'about-us' ) );
 
+/*
+ * Icon files are the client-supplied PNG exports (store/money/building/sun-icon.png),
+ * not the shared SVG icon set -- these four came with their own baked-in ring
+ * ornament matching the design exactly, so they're used as-is rather than redrawn.
+ */
 $estatein_features = array(
 	array(
-		'icon'  => 'pin',
+		'icon'  => 'store-icon.png',
 		'title' => __( 'Find Your Dream Home', 'estatein' ),
 		'url'   => $estatein_properties_url,
 	),
 	array(
-		'icon'  => 'chart',
+		'icon'  => 'money-icon.png',
 		'title' => __( 'Unlock Property Value', 'estatein' ),
 		'url'   => $estatein_services_url,
 	),
 	array(
-		'icon'  => 'building',
+		'icon'  => 'building-icon.png',
 		'title' => __( 'Effortless Property Management', 'estatein' ),
 		'url'   => $estatein_services_url,
 	),
 	array(
-		'icon'  => 'bulb',
+		'icon'  => 'sun-icon.png',
 		'title' => __( 'Smart Investments, Informed Decisions', 'estatein' ),
 		'url'   => $estatein_about_url,
 	),
@@ -47,7 +52,10 @@ $estatein_features = array(
 			<?php foreach ( $estatein_features as $estatein_feature ) : ?>
 				<a class="feature-strip__card" href="<?php echo esc_url( $estatein_feature['url'] ? $estatein_feature['url'] : '#' ); ?>">
 					<span class="feature-strip__icon">
-						<?php estatein_icon( $estatein_feature['icon'], array( 'size' => 24 ) ); ?>
+						<img
+							src="<?php echo esc_url( ESTATEIN_URI . 'assets/images/icons/' . $estatein_feature['icon'] ); ?>"
+							width="48" height="48" alt="" loading="lazy"
+						>
 					</span>
 					<span class="feature-strip__corner" aria-hidden="true">
 						<?php estatein_icon( 'arrow-up-right', array( 'size' => 16 ) ); ?>

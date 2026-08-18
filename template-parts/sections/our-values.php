@@ -39,9 +39,7 @@ $estatein_values = array(
 <section class="section section--tight" aria-labelledby="our-values-heading">
 	<div class="container split split--reverse">
 		<div class="split__content">
-			<span class="eyebrow" aria-hidden="true">
-				<?php estatein_icon( 'star', array( 'size' => 14 ) ); ?>
-			</span>
+			<span class="eyebrow" aria-hidden="true"><?php estatein_section_spark(); ?></span>
 			<h2 id="our-values-heading"><?php esc_html_e( 'Our Values', 'estatein' ); ?></h2>
 			<p class="split__lead">
 				<?php esc_html_e( 'Our story is one of continuous growth and evolution. We started as a small team with big dreams, determined to create a real estate platform that transcended the ordinary.', 'estatein' ); ?>

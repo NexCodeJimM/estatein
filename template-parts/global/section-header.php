@@ -28,9 +28,7 @@ $estatein_heading_id = ! empty( $args['id'] ) ? $args['id'] : 'section-' . sanit
 <div class="section-header">
 	<div class="section-header__intro">
 		<span class="section-header__marker" aria-hidden="true">
-			<?php estatein_icon( 'star', array( 'size' => 14, 'class' => 'section-header__spark section-header__spark--1' ) ); ?>
-			<?php estatein_icon( 'star', array( 'size' => 8, 'class' => 'section-header__spark section-header__spark--2' ) ); ?>
-			<span class="section-header__spark section-header__spark--3"></span>
+			<?php estatein_section_spark(); ?>
 		</span>
 
 		<h2 class="section-header__heading" id="<?php echo esc_attr( $estatein_heading_id ); ?>">

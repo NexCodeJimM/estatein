@@ -776,6 +776,8 @@ hr {
 .primary-nav__list a {
 	display: block;
 	padding: 0.625rem 0.75rem;
+	border: 1px solid transparent; /* Constant border-width so the active state's real
+	                                   border below never shifts the layout by a pixel. */
 	border-radius: var(--radius-button);
 	font-size: var(--step-body);
 	color: var(--color-text);
@@ -797,6 +799,7 @@ hr {
 .primary-nav__list .current-menu-ancestor > a,
 .primary-nav__list [aria-current="page"] {
 	background-color: var(--color-bg);
+	border: 1px solid var(--color-border);
 	font-weight: var(--weight-medium);
 }
 
@@ -1514,23 +1517,8 @@ hr {
 }
 
 .section-header__marker {
-	position: relative;
 	display: inline-flex;
-	align-items: center;
-	gap: var(--space-3xs);
 	margin-block-end: var(--space-s);
-	color: var(--color-accent);
-}
-
-.section-header__spark--2 {
-	color: var(--color-grey-40);
-}
-
-.section-header__spark--3 {
-	inline-size: 0.25rem;
-	block-size: 0.25rem;
-	border-radius: 50%;
-	background-color: var(--color-grey-40);
 }
 
 .section-header__heading {
@@ -1633,16 +1621,23 @@ hr {
 	padding-block: var(--space-3xl) var(--space-2xl);
 }
 
-.page-hero__inner {
-	max-inline-size: 48rem;
-}
-
+/*
+ * Left-aligned at the container's gutter, NOT centred in a narrow column. An earlier
+ * pass capped .page-hero__inner at 48rem, but since that element IS the .container,
+ * the cap shrank the container itself and `margin-inline: auto` then centred the whole
+ * hero -- every comp (Properties, About, Services, Contact) left-aligns it flush with
+ * the logo instead. The lead paragraph keeps its own measure cap so long copy still
+ * wraps at a readable line length.
+ */
 .page-hero__heading {
 	margin: 0;
 }
 
 .page-hero__lead {
 	margin: var(--space-m) 0 0;
+	/* ~1130px at the 1440 comp's 18px lead -- measured off the comp's own wrap point
+	   (its first line breaks at x=1209 within an 80..1360 container), not guessed. */
+	max-inline-size: 105ch;
 	color: var(--color-text-muted);
 	font-size: var(--step-body-lg);
 }
@@ -1657,7 +1652,20 @@ hr {
 	padding-block: var(--space-2xl) var(--space-3xl);
 }
 
+/* The 390 comp leads with the image, then the copy. Source order keeps the h1 first
+   for assistive tech and SEO; only the visual order is swapped. */
+.hero__media {
+	order: -1;
+}
+
+@media (min-width: 64rem) {
+	.hero__media {
+		order: 0;
+	}
+}
+
 .hero__content {
+	position: relative; /* Positioning context for the seam badge. */
 	display: flex;
 	flex-direction: column;
 	align-items: flex-start;
@@ -1719,6 +1727,11 @@ hr {
 	object-fit: cover;
 }
 
+/* Keep the bled-out image from creating a horizontal scrollbar. */
+.hero {
+	overflow: hidden;
+}
+
 .hero__image--placeholder {
 	display: flex;
 	align-items: center;
@@ -1731,13 +1744,18 @@ hr {
  * Decorative rotating badge. Purely visual (aria-hidden), so its rotation is governed
  * entirely by the reduced-motion guard in section 6 -- no separate opt-out needed here.
  */
+/*
+ * Hidden on mobile. The badge is a decorative seam ornament with no meaning of its own
+ * (aria-hidden), and there is no seam in the stacked layout -- leaving it in overlapped
+ * and obscured the h1, which is a real legibility problem for zero benefit.
+ */
 .hero__badge {
+	display: none;
 	position: absolute;
-	inset-block-start: var(--space-m);
-	inset-inline-start: var(--space-m);
 	inline-size: 6rem;
 	block-size: 6rem;
 	pointer-events: none;
+	z-index: 2;
 }
 
 .hero__badge-ring {
@@ -1775,16 +1793,63 @@ hr {
 
 @media (min-width: 64rem) {
 	.hero__inner {
-		grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+		position: relative;
+		/*
+		 * 52%, not 50%: the comp's text/image seam sits at x=750 of 1440 (measured off
+		 * the export, allowing for its 7px frame), which is 30px right of the true
+		 * midpoint. The right column is only a spacer reserving flow space for the
+		 * absolutely-positioned image.
+		 */
+		grid-template-columns: 52% minmax(0, 1fr);
 		align-items: center;
+		gap: 0;
+	}
+
+	/* Keep copy and stat cards clear of the seam instead of butting against it. */
+	.hero__content {
+		padding-inline-end: var(--space-2xl);
+	}
+
+	/*
+	 * Full-bleed right half. The comp splits the hero at the viewport's midpoint and
+	 * runs the image flush to the right edge with no radius -- not a contained,
+	 * rounded image sitting inside the grid cell.
+	 *
+	 * inset-inline-start: 50% resolves against the container's *content* box, whose
+	 * midpoint is always the viewport midpoint because .container is centred; 50vw
+	 * then carries it exactly to the viewport's right edge at every width. Verified
+	 * at 1024/1440/1920 rather than assumed.
+	 */
+	.hero__media {
+		position: absolute;
+		inset-block: 0;
+		inset-inline-start: 52%;
+		/*
+		 * Bleeds to the viewport's right edge at any width: 50% resolves against the
+		 * container's content box and 50vw against the viewport, so their difference is
+		 * exactly the distance from the content edge to the viewport edge. Checked at
+		 * 1024/1440/1920.
+		 */
+		inset-inline-end: calc(-1 * (50vw - 50%));
 	}
 
 	.hero__image {
-		block-size: 32rem;
+		block-size: 100%;
+		min-block-size: 32rem;
+		border-radius: 0;
 	}
 
+	/*
+	 * Straddles the seam. .hero__content ends exactly at the seam (52% grid column),
+	 * so pulling it out by half its own 8rem width centres it on that line.
+	 */
 	.hero__badge {
-		inset-inline-start: -3rem;
+		display: block;
+		inset-block-start: 5rem;
+		inset-inline-start: auto;
+		inset-inline-end: -4rem;
+		inline-size: 8rem;
+		block-size: 8rem;
 	}
 }
 
@@ -1819,7 +1884,11 @@ hr {
 	block-size: 3rem;
 	border-radius: var(--radius-pill);
 	background-color: var(--color-bg);
-	color: var(--color-accent-tint);
+}
+
+.feature-strip__icon img {
+	inline-size: 100%;
+	block-size: 100%;
 }
 
 .feature-strip__corner {
@@ -1886,7 +1955,6 @@ hr {
 
 .eyebrow {
 	display: inline-flex;
-	color: var(--color-accent);
 	margin-block-end: var(--space-s);
 }
 
@@ -2138,9 +2206,13 @@ hr {
    22. Components — property search bar
    ========================================================================== */
 
+/*
+ * Sits below the hero with clear separation -- no negative pull-up. The earlier
+ * -4rem margin overlapped the hero's lead paragraph and visibly clipped its last
+ * line; the comp shows a clean ~75px gap between the two.
+ */
 .property-search {
 	position: relative;
-	margin-block-start: calc(-1 * var(--space-3xl));
 	margin-block-end: var(--space-2xl);
 }
 

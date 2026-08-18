@@ -65,16 +65,6 @@ $estatein_stats = array(
 					</div>
 				<?php endforeach; ?>
 			</div>
-		</div>
-
-		<div class="hero__media">
-			<?php if ( $estatein_hero_image ) : ?>
-				<img class="hero__image" src="<?php echo esc_url( $estatein_hero_image ); ?>" alt="" loading="eager" fetchpriority="high">
-			<?php else : ?>
-				<div class="hero__image hero__image--placeholder" aria-hidden="true">
-					<?php estatein_icon( 'building', array( 'size' => 64 ) ); ?>
-				</div>
-			<?php endif; ?>
 
 			<div class="hero__badge" aria-hidden="true">
 				<svg class="hero__badge-ring" viewBox="0 0 120 120">
@@ -91,6 +81,17 @@ $estatein_stats = array(
 					<?php estatein_icon( 'arrow-up-right', array( 'size' => 20 ) ); ?>
 				</span>
 			</div>
+		</div>
+
+		<div class="hero__media">
+			<?php if ( $estatein_hero_image ) : ?>
+				<img class="hero__image" src="<?php echo esc_url( $estatein_hero_image ); ?>" alt="" loading="eager" fetchpriority="high">
+			<?php else : ?>
+				<div class="hero__image hero__image--placeholder" aria-hidden="true">
+					<?php estatein_icon( 'building', array( 'size' => 64 ) ); ?>
+				</div>
+			<?php endif; ?>
+
 		</div>
 	</div>
 </section>
