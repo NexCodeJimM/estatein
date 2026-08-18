@@ -1,0 +1,154 @@
+<?php
+/**
+ * Inline SVG icon registry.
+ *
+ * One source of truth for every icon in the theme. Icons are inlined rather than loaded
+ * from a sprite sheet or an icon font because:
+ *
+ * - they inherit currentColor, so a single definition works on every background;
+ * - there is no extra HTTP request and no flash of unstyled icon;
+ * - an icon font would announce junk characters to screen readers.
+ *
+ * Every icon is rendered aria-hidden with focusable="false" (the latter for IE/Edge
+ * legacy, which otherwise puts SVGs in the tab order). Icons are decorative by
+ * definition here -- any meaning must be carried by adjacent text or an explicit label
+ * on the parent control.
+ *
+ * @package Estatein
+ */
+
+if ( ! defined( 'ABSPATH' ) ) {
+	exit;
+}
+
+/**
+ * The icon registry.
+ *
+ * Each entry is the inner markup of a 24x24 icon, except where a custom viewBox is
+ * needed (declared via the 'viewbox' key).
+ *
+ * @return array<string, array{viewbox?: string, path: string}>
+ */
+function estatein_icon_registry() {
+	static $icons = null;
+
+	if ( null !== $icons ) {
+		return $icons;
+	}
+
+	$icons = array(
+
+		/*
+		 * The Estatein mark: two petals over a shared bowl, with a notch at the midpoint.
+		 * Traced from design-refs/ and rebuilt as smooth curves. This is the fallback --
+		 * an editor who uploads a real logo under Appearance > Customize > Site Identity
+		 * replaces it (see estatein_the_logo()).
+		 */
+		'logo-mark' => array(
+			'viewbox' => '0 0 40 41',
+			'path'    => '<path fill="currentColor" d="M0 0h5c7 .3 12.4 6 14.2 15.6l.8-.8V0h5c7 .3 12.4 6 14.2 15.6V24a19.6 16.8 0 0 1-39.2 0V0Z"/>',
+		),
+
+		'menu' => array(
+			'path' => '<path fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" d="M3 6h18M3 12h18M3 18h18"/>',
+		),
+
+		'close' => array(
+			'path' => '<path fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" d="m6 6 12 12M18 6 6 18"/>',
+		),
+
+		'arrow-right' => array(
+			'path' => '<path fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" d="M4 12h16m-6-6 6 6-6 6"/>',
+		),
+
+		'arrow-up-right' => array(
+			'path' => '<path fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" d="M7 17 17 7M8 7h9v9"/>',
+		),
+
+		'send' => array(
+			'path' => '<path fill="currentColor" d="M21.4 11.1 4.6 3.2a1 1 0 0 0-1.4 1.2L5.5 11H12a1 1 0 0 1 0 2H5.5l-2.3 6.6a1 1 0 0 0 1.4 1.2l16.8-7.9a1 1 0 0 0 0-1.8Z"/>',
+		),
+
+		'mail' => array(
+			'path' => '<path fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" d="M3 7a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2Z"/><path fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" d="m3.5 7.5 8.5 6 8.5-6"/>',
+		),
+
+		'facebook' => array(
+			'path' => '<path fill="currentColor" d="M13.5 21v-8h2.7l.4-3.1h-3.1V7.9c0-.9.25-1.5 1.55-1.5H16.7V3.6A21 21 0 0 0 14.3 3.5c-2.4 0-4 1.45-4 4.12V9.9H7.6V13h2.7v8Z"/>',
+		),
+
+		'linkedin' => array(
+			'path' => '<path fill="currentColor" d="M6.94 8.4H4.1V21h2.84ZM5.52 3.5a1.65 1.65 0 1 0 0 3.3 1.65 1.65 0 0 0 0-3.3ZM20 13.6c0-3.06-1.63-4.48-3.8-4.48a3.28 3.28 0 0 0-2.98 1.64V8.4H9.4V21h2.83v-6.6c0-1.74.33-3.42 2.48-3.42 2.12 0 2.15 1.98 2.15 3.53V21H20Z"/>',
+		),
+
+		'twitter' => array(
+			'path' => '<path fill="currentColor" d="M21 5.9a7 7 0 0 1-2 .56 3.5 3.5 0 0 0 1.53-1.93 7 7 0 0 1-2.22.85 3.49 3.49 0 0 0-5.95 3.18A9.9 9.9 0 0 1 5.2 4.92a3.49 3.49 0 0 0 1.08 4.66 3.5 3.5 0 0 1-1.58-.44v.05a3.49 3.49 0 0 0 2.8 3.42 3.5 3.5 0 0 1-1.58.06 3.49 3.49 0 0 0 3.26 2.42A7 7 0 0 1 3 16.53a9.87 9.87 0 0 0 5.35 1.57c6.42 0 9.93-5.32 9.93-9.93v-.45A7.1 7.1 0 0 0 21 5.9Z"/>',
+		),
+
+		'youtube' => array(
+			'path' => '<path fill="currentColor" d="M21.55 7.9a2.5 2.5 0 0 0-1.76-1.77C18.23 5.7 12 5.7 12 5.7s-6.23 0-7.79.43A2.5 2.5 0 0 0 2.45 7.9 26.2 26.2 0 0 0 2 12a26.2 26.2 0 0 0 .45 4.1 2.5 2.5 0 0 0 1.76 1.77c1.56.43 7.79.43 7.79.43s6.23 0 7.79-.43a2.5 2.5 0 0 0 1.76-1.76A26.2 26.2 0 0 0 22 12a26.2 26.2 0 0 0-.45-4.1ZM10 15V9l5.2 3Z"/>',
+		),
+	);
+
+	/**
+	 * Filters the icon registry so a child theme can add or replace icons.
+	 *
+	 * @param array $icons Icon name => definition.
+	 */
+	return apply_filters( 'estatein_icon_registry', $icons );
+}
+
+/**
+ * Build an inline SVG icon.
+ *
+ * @param string $name Icon name from the registry.
+ * @param array  $args {
+ *     Optional. Rendering options.
+ *
+ *     @type int|string $size  Square pixel size. Default 24.
+ *     @type string     $class Extra class names appended to `.icon`.
+ * }
+ * @return string Escaped SVG markup, or an empty string when the icon is unknown.
+ */
+function estatein_get_icon( $name, $args = array() ) {
+	$icons = estatein_icon_registry();
+
+	if ( ! isset( $icons[ $name ] ) ) {
+		return '';
+	}
+
+	$args = wp_parse_args(
+		$args,
+		array(
+			'size'  => 24,
+			'class' => '',
+		)
+	);
+
+	$icon    = $icons[ $name ];
+	$viewbox = isset( $icon['viewbox'] ) ? $icon['viewbox'] : '0 0 24 24';
+	$classes = trim( 'icon icon--' . $name . ' ' . $args['class'] );
+
+	/*
+	 * The path markup is theme-authored, not user input, so it is concatenated rather
+	 * than escaped -- wp_kses would strip legitimate SVG attributes. Every dynamic
+	 * value around it is escaped.
+	 */
+	return sprintf(
+		'<svg class="%1$s" width="%2$s" height="%2$s" viewBox="%3$s" xmlns="http://www.w3.org/2000/svg" aria-hidden="true" focusable="false">%4$s</svg>',
+		esc_attr( $classes ),
+		esc_attr( $args['size'] ),
+		esc_attr( $viewbox ),
+		$icon['path']
+	);
+}
+
+/**
+ * Echo an inline SVG icon.
+ *
+ * @param string $name Icon name.
+ * @param array  $args See estatein_get_icon().
+ */
+function estatein_icon( $name, $args = array() ) {
+	echo estatein_get_icon( $name, $args ); // phpcs:ignore WordPress.Security.EscapingOutput.OutputNotEscaped -- Escaped inside estatein_get_icon().
+}

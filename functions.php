@@ -35,8 +35,11 @@ define( 'ESTATEIN_URI', trailingslashit( get_template_directory_uri() ) );
  * no-op rather than a fatal redeclaration error.
  */
 $estatein_modules = array(
-	'setup',   // Theme supports, menus, image sizes.
-	'enqueue', // Styles, scripts, fonts.
+	'setup',         // Theme supports, menus, image sizes.
+	'enqueue',       // Styles, scripts, fonts.
+	'icons',         // Inline SVG icon registry.
+	'template-tags', // Shared presentation helpers (buttons, logo, menu trees).
+	'customizer',    // Site-wide chrome options.
 );
 
 foreach ( $estatein_modules as $estatein_module ) {

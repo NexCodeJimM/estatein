@@ -1,1 +1,322 @@
-/* Phase 1 wires the navigation module in here. */
+/**
+ * Estatein — front-end behaviour.
+ *
+ * One file, deferred, no dependencies. There is no build step in this project, so a
+ * single well-sectioned file beats several small ones: same organisation, one request
+ * instead of four. Each module is an isolated factory that no-ops when its markup is
+ * absent, so nothing here can throw on a page that does not use it.
+ *
+ * Modules:
+ *   1. Announcement bar  — dismissal, persisted per browser
+ *   2. Mobile navigation — off-canvas panel, focus trap, scroll lock
+ *   3. Sticky header     — condensed state via IntersectionObserver
+ */
+( function () {
+	'use strict';
+
+	/** Key under which the announcement dismissal is remembered. */
+	var ANNOUNCEMENT_KEY = 'estatein:announcement-dismissed';
+
+	/** Viewport at which the desktop navigation replaces the off-canvas panel. */
+	var DESKTOP_QUERY = '(min-width: 64rem)';
+
+	/**
+	 * localStorage can throw — Safari private mode, disabled cookies, quota. Every
+	 * access goes through these so a storage failure degrades to "not dismissed"
+	 * rather than taking down the rest of the script.
+	 */
+	var storage = {
+		get: function ( key ) {
+			try {
+				return window.localStorage.getItem( key );
+			} catch ( error ) {
+				return null;
+			}
+		},
+		set: function ( key, value ) {
+			try {
+				window.localStorage.setItem( key, value );
+			} catch ( error ) {
+				/* Non-fatal: the bar simply reappears next visit. */
+			}
+		},
+	};
+
+	/** Elements that can hold focus, in document order. */
+	var FOCUSABLE = [
+		'a[href]',
+		'button:not([disabled])',
+		'input:not([disabled]):not([type="hidden"])',
+		'select:not([disabled])',
+		'textarea:not([disabled])',
+		'[tabindex]:not([tabindex="-1"])',
+	].join( ',' );
+
+	/**
+	 * Collect the focusable descendants that are actually reachable.
+	 *
+	 * offsetParent filters out anything display:none; the width/height check catches
+	 * visibility:hidden and zero-size elements that offsetParent still reports.
+	 *
+	 * @param {Element} root Container to search.
+	 * @return {Element[]} Reachable focusable elements.
+	 */
+	function getFocusable( root ) {
+		return Array.prototype.filter.call(
+			root.querySelectorAll( FOCUSABLE ),
+			function ( el ) {
+				return el.offsetParent !== null || el.getClientRects().length > 0;
+			}
+		);
+	}
+
+	/* =====================================================================
+	 * 1. Announcement bar
+	 * ===================================================================== */
+
+	function initAnnouncement() {
+		var bar = document.querySelector( '[data-announcement]' );
+
+		if ( ! bar ) {
+			return;
+		}
+
+		var dismiss = bar.querySelector( '[data-announcement-dismiss]' );
+
+		if ( ! dismiss ) {
+			return;
+		}
+
+		dismiss.addEventListener( 'click', function () {
+			storage.set( ANNOUNCEMENT_KEY, '1' );
+
+			/*
+			 * Remove rather than hide. The bar is a landmark (<aside>); leaving a
+			 * display:none landmark in the DOM is harmless but removing it keeps the
+			 * accessibility tree honest, and the header's sticky offset recalculates.
+			 */
+			bar.parentNode.removeChild( bar );
+			document.documentElement.classList.add( 'has-announcement-dismissed' );
+		} );
+	}
+
+	/* =====================================================================
+	 * 2. Mobile navigation
+	 * ===================================================================== */
+
+	function initMobileNav() {
+		var toggle = document.querySelector( '[data-nav-toggle]' );
+		var panel = document.querySelector( '[data-nav-panel]' );
+
+		if ( ! toggle || ! panel ) {
+			return;
+		}
+
+		var closeButton = panel.querySelector( '[data-nav-close]' );
+		var desktop = window.matchMedia( DESKTOP_QUERY );
+		var isOpen = false;
+
+		/**
+		 * Lock background scrolling without shifting the layout.
+		 *
+		 * Removing the scrollbar changes the viewport width, which visibly jumps the
+		 * page. Compensating with padding on <body> keeps everything still. The value
+		 * is measured before the lock is applied, while the scrollbar still exists.
+		 *
+		 * @param {boolean} locked Whether to lock.
+		 */
+		function setScrollLock( locked ) {
+			if ( locked ) {
+				var gap = window.innerWidth - document.documentElement.clientWidth;
+				document.body.style.paddingRight = gap > 0 ? gap + 'px' : '';
+				document.body.classList.add( 'has-nav-open' );
+			} else {
+				document.body.classList.remove( 'has-nav-open' );
+				document.body.style.paddingRight = '';
+			}
+		}
+
+		function open() {
+			if ( isOpen ) {
+				return;
+			}
+
+			isOpen = true;
+			panel.hidden = false;
+			panel.removeAttribute( 'inert' );
+			toggle.setAttribute( 'aria-expanded', 'true' );
+			setScrollLock( true );
+
+			// Move focus into the panel so the next Tab stays inside it.
+			var focusable = getFocusable( panel );
+			( closeButton || focusable[ 0 ] || panel ).focus();
+		}
+
+		/**
+		 * Close the panel.
+		 *
+		 * @param {boolean} returnFocus Whether to send focus back to the toggle. False
+		 *                              when closing because the viewport grew, since the
+		 *                              toggle is hidden at that point and focusing a
+		 *                              hidden element would drop focus to <body>.
+		 */
+		function close( returnFocus ) {
+			if ( ! isOpen ) {
+				return;
+			}
+
+			isOpen = false;
+			toggle.setAttribute( 'aria-expanded', 'false' );
+			setScrollLock( false );
+
+			/*
+			 * Blur anything inside the panel before making it inert. Marking an element
+			 * inert while it still contains focus leaves the document with no focused
+			 * element in some browsers.
+			 */
+			if ( panel.contains( document.activeElement ) ) {
+				document.activeElement.blur();
+			}
+
+			panel.setAttribute( 'inert', '' );
+			panel.hidden = true;
+
+			if ( returnFocus !== false ) {
+				toggle.focus();
+			}
+		}
+
+		toggle.addEventListener( 'click', function () {
+			if ( isOpen ) {
+				close();
+			} else {
+				open();
+			}
+		} );
+
+		if ( closeButton ) {
+			closeButton.addEventListener( 'click', function () {
+				close();
+			} );
+		}
+
+		// Clicking the scrim (the panel itself, outside its inner card) closes.
+		panel.addEventListener( 'click', function ( event ) {
+			if ( event.target === panel ) {
+				close();
+			}
+		} );
+
+		// Following a link inside the panel should close it behind you.
+		panel.addEventListener( 'click', function ( event ) {
+			if ( event.target.closest( 'a[href]' ) ) {
+				close( false );
+			}
+		} );
+
+		document.addEventListener( 'keydown', function ( event ) {
+			if ( ! isOpen ) {
+				return;
+			}
+
+			if ( event.key === 'Escape' ) {
+				event.preventDefault();
+				close();
+				return;
+			}
+
+			if ( event.key !== 'Tab' ) {
+				return;
+			}
+
+			// Focus trap: wrap at both ends of the panel's focusable range.
+			var focusable = getFocusable( panel );
+
+			if ( ! focusable.length ) {
+				return;
+			}
+
+			var first = focusable[ 0 ];
+			var last = focusable[ focusable.length - 1 ];
+
+			if ( event.shiftKey && document.activeElement === first ) {
+				event.preventDefault();
+				last.focus();
+			} else if ( ! event.shiftKey && document.activeElement === last ) {
+				event.preventDefault();
+				first.focus();
+			}
+		} );
+
+		/*
+		 * Rotating to landscape or resizing past the desktop breakpoint hides the
+		 * toggle. Close the panel so the page is not left scroll-locked behind an
+		 * invisible overlay.
+		 *
+		 * Listens to window 'resize' rather than MediaQueryList's own 'change' event --
+		 * the two are equivalent on a real resize or rotation, but 'resize' is the one
+		 * guaranteed to fire under every viewport-change mechanism.
+		 *
+		 * Debounced with setTimeout, not requestAnimationFrame. rAF callbacks are
+		 * throttled or fully suspended by the browser while a tab is backgrounded or
+		 * not actively compositing, which would leave the panel open (and the page
+		 * scroll-locked) indefinitely if a resize happened to land in that window.
+		 * setTimeout keeps running -- clamped to roughly once a second in a background
+		 * tab, but it still runs -- so the close is only ever delayed, never dropped.
+		 */
+		var resizeTimer = null;
+
+		window.addEventListener( 'resize', function () {
+			window.clearTimeout( resizeTimer );
+
+			resizeTimer = window.setTimeout( function () {
+				if ( desktop.matches ) {
+					close( false );
+				}
+			}, 150 );
+		} );
+	}
+
+	/* =====================================================================
+	 * 3. Sticky header
+	 * ===================================================================== */
+
+	function initStickyHeader() {
+		var header = document.querySelector( '[data-site-header]' );
+		var sentinel = document.querySelector( '[data-header-sentinel]' );
+
+		if ( ! header || ! sentinel || ! ( 'IntersectionObserver' in window ) ) {
+			return;
+		}
+
+		/*
+		 * Observing a zero-height sentinel above the header costs one callback per
+		 * crossing, versus a scroll handler firing on every frame.
+		 */
+		var observer = new IntersectionObserver(
+			function ( entries ) {
+				header.classList.toggle( 'is-scrolled', ! entries[ 0 ].isIntersecting );
+			},
+			{ threshold: 0 }
+		);
+
+		observer.observe( sentinel );
+	}
+
+	/* =====================================================================
+	 * Boot
+	 * ===================================================================== */
+
+	function init() {
+		initAnnouncement();
+		initMobileNav();
+		initStickyHeader();
+	}
+
+	// The script is deferred, so the DOM is parsed; the guard covers a stray sync load.
+	if ( document.readyState === 'loading' ) {
+		document.addEventListener( 'DOMContentLoaded', init );
+	} else {
+		init();
+	}
+}() );

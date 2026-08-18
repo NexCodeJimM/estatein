@@ -87,6 +87,29 @@ function estatein_preload_fonts() {
 add_action( 'wp_head', 'estatein_preload_fonts', 1 );
 
 /**
+ * Pre-paint check for a dismissed announcement bar.
+ *
+ * This is the one place a blocking inline script earns its keep. The bar is server-
+ * rendered visible, so a visitor who dismissed it previously would see it flash and the
+ * page reflow once the deferred script removed it. Reading localStorage here -- before
+ * the browser paints -- sets a class on <html> that CSS uses to hide the bar from the
+ * very first frame. It is ~150 bytes and has no external dependency.
+ *
+ * Printed at priority 2, after the font preload and before the stylesheet.
+ */
+function estatein_announcement_state_script() {
+	if ( ! estatein_get_option( 'estatein_announcement_enabled' ) ) {
+		return;
+	}
+
+	$script = "try{if(localStorage.getItem('estatein:announcement-dismissed')){"
+		. "document.documentElement.classList.add('has-announcement-dismissed')}}catch(e){}";
+
+	printf( '<script>%s</script>' . "\n", $script ); // phpcs:ignore WordPress.Security.EscapingOutput.OutputNotEscaped -- Theme-authored literal, no dynamic input.
+}
+add_action( 'wp_head', 'estatein_announcement_state_script', 2 );
+
+/**
  * Remove jQuery from the front end.
  *
  * The theme is vanilla ES6 and needs no jQuery. Scoped deliberately:

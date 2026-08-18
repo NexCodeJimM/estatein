@@ -186,7 +186,16 @@ p, h1, h2, h3, h4, h5, h6, li, dd {
 	--container-max: 80rem;   /* 1280px — matches tokens.md and the 1440 comp exactly. */
 	--gutter: 1rem;           /* Scales up at each breakpoint below. */
 	--grid-gap: 1.25rem;      /* 20px at 390, 32px from 768 up. */
-	--header-offset: 6rem;    /* Sticky-header clearance for :target and skip links. */
+
+	/*
+	 * Header chrome, measured from the comps. The 1440 export is the reference
+	 * breakpoint (it is the one whose container matches --container-max exactly), so
+	 * these step to their 1440 values and stay there; the 1920 comp's taller chrome is
+	 * a fluid variant we deliberately do not chase. See README.
+	 */
+	--announcement-height: 3.5rem;  /* 56px */
+	--header-height: 4.25rem;       /* 68px — matches the 390 comp. */
+	--header-offset: calc(var(--header-height) + var(--announcement-height));
 
 	/* --- Shape and depth -------------------------------------------------- */
 	--radius-card: 1rem;      /* 16px */
@@ -215,6 +224,8 @@ p, h1, h2, h3, h4, h5, h6, li, dd {
 	:root {
 		--gutter: 2.5rem;
 		--grid-gap: 2rem;
+		--announcement-height: 3rem;   /* 48px — matches the 1440 comp. */
+		--header-height: 4.875rem;     /* 78px — matches the 1440 comp. */
 	}
 }
 
@@ -222,6 +233,18 @@ p, h1, h2, h3, h4, h5, h6, li, dd {
 	:root {
 		--gutter: 5rem;
 	}
+}
+
+/*
+ * The announcement bar can be dismissed, and the sticky header's offset has to follow.
+ * Set by the pre-paint script in inc/enqueue.php and by main.js on dismissal.
+ */
+.has-announcement-dismissed {
+	--announcement-height: 0rem;
+}
+
+.has-announcement-dismissed .announcement {
+	display: none;
 }
 
 /* ==========================================================================
@@ -459,4 +482,677 @@ hr {
 		transition-duration: 0.01ms !important;
 		scroll-behavior: auto !important;
 	}
+}
+
+/* ==========================================================================
+   7. Components — buttons
+   --------------------------------------------------------------------------
+   One shape, three treatments. Every button in the theme comes from
+   estatein_get_button(), so these are the only button rules in the codebase.
+   ========================================================================== */
+
+.btn {
+	display: inline-flex;
+	align-items: center;
+	justify-content: center;
+	gap: var(--space-2xs);
+	padding: 0.75rem 1.25rem;
+	border: 1px solid transparent;
+	border-radius: var(--radius-button);
+	font-size: var(--step-body);
+	font-weight: var(--weight-medium);
+	line-height: 1.5;
+	text-align: center;
+	text-decoration: none;
+	white-space: nowrap;
+	cursor: pointer;
+	transition: background-color var(--transition-fast),
+	            border-color var(--transition-fast),
+	            color var(--transition-fast);
+}
+
+.btn--primary {
+	background-color: var(--color-accent);
+	border-color: var(--color-accent);
+	color: var(--color-on-accent);
+}
+
+.btn--primary:hover,
+.btn--primary:focus-visible {
+	background-color: var(--color-accent-hover);
+	border-color: var(--color-accent-hover);
+	color: var(--color-on-accent);
+}
+
+.btn--secondary {
+	background-color: var(--color-surface);
+	border-color: var(--color-border);
+	color: var(--color-text);
+}
+
+.btn--secondary:hover,
+.btn--secondary:focus-visible {
+	background-color: var(--color-surface-raised);
+	color: var(--color-text);
+}
+
+.btn--ghost {
+	background-color: transparent;
+	border-color: transparent;
+	color: var(--color-text-muted);
+}
+
+.btn--ghost:hover,
+.btn--ghost:focus-visible {
+	background-color: var(--color-surface-raised);
+	color: var(--color-text);
+}
+
+.btn--sm {
+	padding: 0.5rem 1rem;
+	font-size: var(--step-body-sm);
+}
+
+/* Square footprint for controls whose only content is an icon. */
+.btn--icon-only {
+	padding: 0;
+	inline-size: 2.75rem;
+	block-size: 2.75rem;
+	flex: 0 0 auto;
+	border-radius: var(--radius-pill);
+}
+
+.btn--sm.btn--icon-only {
+	inline-size: 2rem;
+	block-size: 2rem;
+}
+
+.btn--block {
+	display: flex;
+	inline-size: 100%;
+}
+
+.btn .icon {
+	flex: 0 0 auto;
+}
+
+/* ==========================================================================
+   8. Components — site header
+   ========================================================================== */
+
+/*
+ * Zero-height marker above the header, watched by an IntersectionObserver so the
+ * condensed state costs one callback per crossing rather than a scroll handler.
+ */
+.header-sentinel {
+	block-size: 1px;
+	margin-block-end: -1px;
+}
+
+.site-header {
+	position: sticky;
+	inset-block-start: 0;
+	z-index: 100;
+	background-color: var(--color-surface);
+}
+
+/*
+ * Condensed state. Only the announcement bar collapses -- the bar itself stays put, so
+ * the nav never moves under the pointer mid-click. grid-template-rows animates cleanly
+ * from 1fr to 0fr, which plain height cannot do without a magic pixel value.
+ */
+.site-header .announcement {
+	display: grid;
+	grid-template-rows: 1fr;
+	transition: grid-template-rows var(--transition-base);
+}
+
+.site-header.is-scrolled {
+	box-shadow: var(--shadow-card);
+}
+
+.site-header.is-scrolled .announcement {
+	grid-template-rows: 0fr;
+}
+
+.site-header.is-scrolled .announcement__inner {
+	overflow: hidden;
+}
+
+.site-header__bar {
+	border-block-start: 1px solid var(--color-border);
+}
+
+/*
+ * Three-column grid rather than a flex row. `1fr auto 1fr` forces the side columns to
+ * equal width, which puts the navigation on the container's true centre line -- the
+ * comps centre it there, and a flex row would instead centre it in whatever space the
+ * logo and actions happen to leave over.
+ */
+.site-header__inner {
+	display: grid;
+	grid-template-columns: auto 1fr;
+	align-items: center;
+	gap: var(--space-m);
+	min-block-size: var(--header-height);
+}
+
+@media (min-width: 64rem) {
+	.site-header__inner {
+		grid-template-columns: 1fr auto 1fr;
+	}
+}
+
+.site-header__actions {
+	display: flex;
+	align-items: center;
+	justify-content: flex-end;
+	gap: var(--space-2xs);
+}
+
+/* The header's own call to action is desktop-only; the panel repeats it on mobile. */
+.site-header__cta {
+	display: none;
+}
+
+@media (min-width: 64rem) {
+	.site-header__cta {
+		display: inline-flex;
+	}
+}
+
+/* --- Announcement bar ----------------------------------------------------- */
+
+.announcement__inner {
+	display: flex;
+	align-items: center;
+	justify-content: center;
+	gap: var(--space-s);
+	min-block-size: var(--announcement-height);
+}
+
+.announcement__text {
+	margin: 0;
+	font-size: var(--step-body-sm);
+	color: var(--color-text);
+	text-align: center;
+}
+
+.announcement__sparkle {
+	margin-inline-end: var(--space-3xs);
+}
+
+.announcement__link {
+	margin-inline-start: var(--space-2xs);
+	text-decoration: underline;
+	white-space: nowrap;
+}
+
+/*
+ * Pinned to the trailing edge rather than sitting in the flex flow, so the message stays
+ * optically centred in the bar regardless of the dismiss button's width.
+ */
+.announcement__dismiss {
+	position: absolute;
+	inset-inline-end: var(--gutter);
+}
+
+.announcement__inner {
+	position: relative;
+}
+
+/* --- Site logo ------------------------------------------------------------ */
+
+.site-logo {
+	display: inline-flex;
+	align-items: center;
+	gap: var(--space-2xs);
+	flex: 0 0 auto;
+	color: var(--color-text);
+	text-decoration: none;
+	/*
+	 * As a grid item, .site-header__inner would otherwise blockify and stretch this
+	 * anchor across its whole 1fr column (grid's default justify-self: stretch),
+	 * inflating the link's hit area far past the visible mark and wordmark.
+	 */
+	justify-self: start;
+}
+
+.site-logo__mark {
+	inline-size: 1.75rem;   /* 28px — matches the 390 comp. */
+	block-size: auto;
+	color: var(--color-accent);
+}
+
+.site-logo__text {
+	font-size: 1.1875rem;   /* 19px */
+	font-weight: var(--weight-semibold);
+	letter-spacing: -0.01em;
+}
+
+.site-logo__image {
+	max-block-size: 2.625rem;
+	inline-size: auto;
+}
+
+@media (min-width: 48rem) {
+	.site-logo__mark {
+		inline-size: 2rem;  /* 32px — matches the 1440 comp. */
+	}
+
+	.site-logo__text {
+		font-size: 1.375rem; /* 22px */
+	}
+}
+
+.site-logo--sm .site-logo__mark {
+	inline-size: 1.5rem;
+}
+
+/* --- Primary navigation --------------------------------------------------- */
+
+.primary-nav__list {
+	display: flex;
+	align-items: center;
+	gap: var(--space-3xs);
+	margin: 0;
+	padding: 0;
+	list-style: none;
+}
+
+.primary-nav__list a {
+	display: block;
+	padding: 0.625rem 0.75rem;
+	border-radius: var(--radius-button);
+	font-size: var(--step-body);
+	color: var(--color-text);
+	text-decoration: none;
+	white-space: nowrap;
+	transition: background-color var(--transition-fast), color var(--transition-fast);
+}
+
+.primary-nav__list a:hover {
+	background-color: var(--color-bg);
+	color: var(--color-text);
+}
+
+/*
+ * The active pill. Core marks the item with .current-menu-item and adds
+ * aria-current="page" itself, so no custom walker is needed for either.
+ */
+.primary-nav__list .current-menu-item > a,
+.primary-nav__list .current-menu-ancestor > a,
+.primary-nav__list [aria-current="page"] {
+	background-color: var(--color-bg);
+	font-weight: var(--weight-medium);
+}
+
+/* Desktop bar hidden below the breakpoint; the off-canvas panel takes over. */
+.primary-nav--desktop {
+	display: none;
+}
+
+@media (min-width: 64rem) {
+	.primary-nav--desktop {
+		display: block;
+	}
+}
+
+.nav-setup-notice {
+	margin: 0;
+	font-size: var(--step-body-sm);
+	color: var(--color-text-muted);
+}
+
+/* --- Mobile navigation ---------------------------------------------------- */
+
+.nav-toggle {
+	display: inline-flex;
+	align-items: center;
+	justify-content: center;
+	inline-size: 2.75rem;   /* 44px — the minimum comfortable touch target. */
+	block-size: 2.75rem;
+	border-radius: var(--radius-button);
+	color: var(--color-text);
+	background: none;
+	border: 0;
+}
+
+.nav-toggle:hover {
+	background-color: var(--color-surface-raised);
+}
+
+@media (min-width: 64rem) {
+	.nav-toggle {
+		display: none;
+	}
+}
+
+/* The scrim. The panel slides in from the inline-end edge. */
+.mobile-nav {
+	position: fixed;
+	inset: 0;
+	z-index: 200;
+	background-color: rgba(0, 0, 0, 0.6);
+	display: flex;
+	justify-content: flex-end;
+}
+
+.mobile-nav[hidden] {
+	display: none;
+}
+
+.mobile-nav__panel {
+	display: flex;
+	flex-direction: column;
+	gap: var(--space-l);
+	inline-size: min(20rem, 85vw);
+	block-size: 100%;
+	padding: var(--space-m);
+	background-color: var(--color-surface);
+	border-inline-start: 1px solid var(--color-border);
+	overflow-y: auto;
+	animation: estatein-slide-in var(--transition-base);
+}
+
+@keyframes estatein-slide-in {
+	from { transform: translateX(100%); }
+	to   { transform: translateX(0); }
+}
+
+.mobile-nav__head {
+	display: flex;
+	align-items: center;
+	justify-content: space-between;
+	gap: var(--space-s);
+}
+
+.mobile-nav .primary-nav__list {
+	flex-direction: column;
+	align-items: stretch;
+	gap: var(--space-3xs);
+}
+
+.mobile-nav .primary-nav__list a {
+	padding: var(--space-xs) var(--space-s);
+}
+
+.mobile-nav__actions {
+	margin-block-start: auto;
+}
+
+/* Background scroll lock, applied by main.js while the panel is open. */
+.has-nav-open {
+	overflow: hidden;
+}
+
+/* ==========================================================================
+   9. Components — call-to-action band
+   ========================================================================== */
+
+.cta-band {
+	border-block-start: 1px solid var(--color-border);
+	background-color: var(--color-bg);
+}
+
+.cta-band__inner {
+	display: flex;
+	flex-direction: column;
+	align-items: flex-start;
+	gap: var(--space-l);
+	padding-block: var(--space-section);
+}
+
+.cta-band__content {
+	display: flex;
+	flex-direction: column;
+	gap: var(--space-m);
+	max-inline-size: 62ch;
+}
+
+.cta-band__title {
+	margin: 0;
+}
+
+.cta-band__text {
+	margin: 0;
+	color: var(--color-text-muted);
+	font-size: var(--step-body-lg);
+}
+
+@media (min-width: 64rem) {
+	.cta-band__inner {
+		flex-direction: row;
+		align-items: center;
+		justify-content: space-between;
+		gap: var(--space-3xl);
+	}
+
+	.cta-band__action {
+		flex: 0 0 auto;
+	}
+}
+
+/* ==========================================================================
+   10. Components — site footer
+   ========================================================================== */
+
+.site-footer {
+	border-block-start: 1px solid var(--color-border);
+	background-color: var(--color-bg);
+}
+
+.site-footer__inner {
+	display: grid;
+	gap: var(--space-2xl);
+	padding-block: var(--space-2xl);
+	grid-template-columns: 1fr;
+}
+
+.site-footer__brand {
+	display: flex;
+	flex-direction: column;
+	gap: var(--space-m);
+	align-items: flex-start;
+}
+
+@media (min-width: 64rem) {
+	.site-footer__inner {
+		grid-template-columns: minmax(0, 22rem) minmax(0, 1fr);
+		gap: var(--space-3xl);
+		padding-block: var(--space-3xl);
+	}
+}
+
+/* --- Newsletter ----------------------------------------------------------- */
+
+.newsletter {
+	inline-size: 100%;
+	max-inline-size: 26rem;
+}
+
+.newsletter__field {
+	display: flex;
+	align-items: center;
+	gap: var(--space-2xs);
+	padding-inline: var(--space-s);
+	background-color: var(--color-surface);
+	border: 1px solid var(--color-border);
+	border-radius: var(--radius-input);
+}
+
+/* Move the ring to the wrapper so the whole control reads as one focused field. */
+.newsletter__field:focus-within {
+	outline: var(--focus-ring-width) solid var(--focus-ring-color);
+	outline-offset: var(--focus-ring-offset);
+}
+
+.newsletter__icon {
+	display: flex;
+	color: var(--color-text-muted);
+}
+
+.newsletter__input {
+	flex: 1 1 auto;
+	min-inline-size: 0;
+	padding-block: var(--space-xs);
+	background: none;
+	border: 0;
+	color: var(--color-text);
+	font-size: var(--step-body);
+}
+
+.newsletter__input::placeholder {
+	color: var(--color-text-muted);
+	opacity: 1;
+}
+
+.newsletter__input:focus-visible {
+	outline: none;
+}
+
+.newsletter__submit {
+	color: var(--color-text);
+}
+
+/* --- Footer navigation ---------------------------------------------------- */
+
+.footer-nav {
+	display: grid;
+	grid-template-columns: repeat(2, minmax(0, 1fr));
+	gap: var(--space-l) var(--space-m);
+}
+
+.footer-nav__column {
+	display: flex;
+	flex-direction: column;
+	gap: var(--space-s);
+	padding-block-end: var(--space-s);
+	border-block-end: 1px solid var(--color-border);
+}
+
+.footer-nav__heading {
+	margin: 0;
+	font-size: var(--step-body);
+	font-weight: var(--weight-regular);
+	color: var(--color-text-muted);
+}
+
+.footer-nav__heading a {
+	color: inherit;
+	text-decoration: none;
+}
+
+.footer-nav__list {
+	display: flex;
+	flex-direction: column;
+	gap: var(--space-xs);
+	margin: 0;
+	padding: 0;
+	list-style: none;
+}
+
+.footer-nav__link {
+	font-size: var(--step-body);
+	color: var(--color-text);
+	text-decoration: none;
+}
+
+.footer-nav__link:hover {
+	color: var(--color-accent-tint);
+	text-decoration: underline;
+}
+
+@media (min-width: 48rem) {
+	.footer-nav {
+		grid-template-columns: repeat(3, minmax(0, 1fr));
+	}
+}
+
+@media (min-width: 64rem) {
+	.footer-nav {
+		grid-template-columns: repeat(5, minmax(0, 1fr));
+		gap: var(--space-m);
+	}
+
+	/* The 1440 comp drops the separators once the columns sit side by side. */
+	.footer-nav__column {
+		padding-block-end: 0;
+		border-block-end: 0;
+	}
+}
+
+/* --- Colophon ------------------------------------------------------------- */
+
+.site-footer__colophon {
+	background-color: var(--color-surface);
+}
+
+.site-footer__colophon-inner {
+	display: flex;
+	flex-direction: column;
+	align-items: center;
+	gap: var(--space-m);
+	padding-block: var(--space-m);
+	text-align: center;
+}
+
+.site-footer__copyright {
+	margin: 0;
+	font-size: var(--step-body-sm);
+	color: var(--color-text-muted);
+}
+
+@media (min-width: 48rem) {
+	.site-footer__colophon-inner {
+		flex-direction: row;
+		align-items: center;
+		justify-content: space-between;
+		text-align: start;
+	}
+}
+
+/* --- Social --------------------------------------------------------------- */
+
+.social {
+	display: flex;
+	align-items: center;
+	gap: var(--space-2xs);
+	margin: 0;
+	padding: 0;
+	list-style: none;
+}
+
+.social__link {
+	display: inline-flex;
+	align-items: center;
+	justify-content: center;
+	inline-size: 2.75rem;
+	block-size: 2.75rem;
+	border-radius: var(--radius-pill);
+	background-color: var(--color-surface-raised);
+	color: var(--color-text);
+	transition: background-color var(--transition-fast), color var(--transition-fast);
+}
+
+.social__link:hover {
+	background-color: var(--color-accent);
+	color: var(--color-on-accent);
+}
+
+.site-footer__legal {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: center;
+	gap: var(--space-xs) var(--space-m);
+}
+
+.site-footer__terms {
+	font-size: var(--step-body-sm);
+	color: var(--color-text-muted);
+	text-decoration: underline;
+}
+
+.site-footer__terms:hover {
+	color: var(--color-text);
 }
