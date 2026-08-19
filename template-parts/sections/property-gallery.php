@@ -10,9 +10,9 @@
  * buttons and wires the pager. The two large frames start on the first two images, so
  * the no-JS page shows exactly what the comp shows.
  *
- * Sourced from the up-to-eight gallery_image_N fields (ACF free has no Gallery field
- * type -- see group_property_details.json), falling back to the featured image so a
- * listing with no gallery still gets one large photo rather than an empty panel.
+ * Sourced from the featured image plus the up-to-eight gallery_image_N fields (ACF
+ * free has no Gallery field type -- see group_property_details.json); a listing with no
+ * gallery still gets its one large photo rather than an empty panel.
  *
  * @package Estatein
  */
@@ -24,17 +24,23 @@ if ( ! defined( 'ABSPATH' ) ) {
 $estatein_post_id = get_the_ID();
 $estatein_images  = array();
 
+/*
+ * The eight gallery slots in order, then the featured image: nine photos, the comp's
+ * thumb count. Gallery slots lead because they are curated for this panel's large
+ * frames (the comp opens on the exterior and the living room); the featured image is
+ * sized for the listing card and closes the set. A slot that repeats it is skipped.
+ */
 if ( function_exists( 'get_field' ) ) {
 	for ( $estatein_i = 1; $estatein_i <= 8; $estatein_i++ ) {
 		$estatein_image = get_field( 'gallery_image_' . $estatein_i, $estatein_post_id );
-		if ( ! empty( $estatein_image['ID'] ) ) {
+		if ( ! empty( $estatein_image['ID'] ) && ! in_array( (int) $estatein_image['ID'], $estatein_images, true ) ) {
 			$estatein_images[] = (int) $estatein_image['ID'];
 		}
 	}
 }
 
-if ( empty( $estatein_images ) && has_post_thumbnail( $estatein_post_id ) ) {
-	$estatein_images[] = get_post_thumbnail_id( $estatein_post_id );
+if ( has_post_thumbnail( $estatein_post_id ) && ! in_array( (int) get_post_thumbnail_id( $estatein_post_id ), $estatein_images, true ) ) {
+	$estatein_images[] = (int) get_post_thumbnail_id( $estatein_post_id );
 }
 
 if ( empty( $estatein_images ) ) {

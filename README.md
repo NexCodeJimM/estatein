@@ -153,7 +153,9 @@ line breaks land where the comp's do.
 Content that came from the design or was written to fill it:
 
 - All 60 property listings (3 are the design's; 57 generated) and their photos — the
-  3 photos are the design's, reused across listings by location.
+  3 card photos are the design's, reused across listings by location, and every
+  listing's nine-photo gallery is the Seaside Serenity Villa set from the design, so
+  the gallery preview works on each one until real photos are added.
 - Agents (4), testimonials (10: 3 from the design, 7 written), FAQs (7 written),
   clients (10: 2 from the design, 8 written) — every `Visit Website` is `example.com`.
 - Office emails/phones (`info@estatein.com`, `+1 (123) 456-7890`, …), the contact

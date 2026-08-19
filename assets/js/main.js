@@ -677,7 +677,8 @@
 				thumb.classList.toggle( 'is-current', i === start || i === start + 1 );
 			} );
 
-			var pair = Math.floor( start / 2 );
+			// The final pair can start on an odd index (8 of 9 → photos 8+9); it still owns the last dot.
+			var pair = start >= total - 2 ? dots.length - 1 : Math.floor( start / 2 );
 			dots.forEach( function ( dot, i ) {
 				dot.classList.toggle( 'is-active', i === pair );
 			} );
