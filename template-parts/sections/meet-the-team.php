@@ -13,6 +13,15 @@ $estatein_query = new WP_Query(
 	array(
 		'post_type'      => 'agent',
 		'posts_per_page' => 12,
+		/*
+		 * Order is editorial (founder first), so it comes from the post's Order
+		 * attribute rather than publish date -- otherwise re-saving a profile could
+		 * shuffle the team.
+		 */
+		'orderby'        => array(
+			'menu_order' => 'ASC',
+			'title'      => 'ASC',
+		),
 	)
 );
 
@@ -34,7 +43,7 @@ if ( ! $estatein_query->have_posts() ) {
 		);
 		?>
 
-		<div class="grid grid--4">
+		<div class="grid grid--4 team-grid">
 			<?php
 			while ( $estatein_query->have_posts() ) :
 				$estatein_query->the_post();

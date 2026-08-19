@@ -179,6 +179,12 @@ p, h1, h2, h3, h4, h5, h6, li, dd {
 	--step-body-lg: clamp(1rem, 0.94rem + 0.22vw, 1.125rem); /* 16 → 18 */
 	--step-body: 1rem;                                       /* 16 */
 	--step-body-sm: 0.875rem;                                /* 14 */
+	/*
+	 * Secondary copy that the comps set at 14px on the 390 export and 16px on the
+	 * 1440 one (section leads, step/team card text) -- one ramp, used wherever that
+	 * pairing is measured, instead of each component repeating the clamp.
+	 */
+	--step-body-fluid: clamp(0.875rem, 0.829rem + 0.19vw, 1rem);   /* 14 → 16 */
 
 	--leading-tight: 1.1;    /* H1 */
 	--leading-snug: 1.15;    /* H2 */
@@ -512,15 +518,21 @@ hr {
    estatein_get_button(), so these are the only button rules in the codebase.
    ========================================================================== */
 
+/*
+ * 49px tall at both 390 and 1440: 14px text on a 21px line inside 14px/20px of
+ * padding -- the hero pair, the header's Contact Us and every "View All" button on
+ * the comps all measure the same. The comps draw strokes inside the box, so the 1px
+ * border is part of that padding rather than added to it.
+ */
 .btn {
 	display: inline-flex;
 	align-items: center;
 	justify-content: center;
 	gap: var(--space-2xs);
-	padding: 0.75rem 1.25rem;
+	padding: calc(0.875rem - 1px) calc(1.25rem - 1px);
 	border: 1px solid transparent;
 	border-radius: var(--radius-button);
-	font-size: var(--step-body);
+	font-size: var(--step-body-sm);
 	font-weight: var(--weight-medium);
 	line-height: 1.5;
 	text-align: center;
@@ -1394,24 +1406,76 @@ hr {
 
 /* --- Agent card --------------------------------------------------------- */
 
+/*
+ * Meet the Estatein Team. Every number below is read off the About comps -- 390 and
+ * 1440 -- and, unusually for this design, the mobile card is the LARGER one: taller
+ * portrait, taller button, bigger send disc. So the base styles are the 390 case and
+ * the desktop values switch on at 1024, which is also where the grid goes 4-up and
+ * the cards drop to the 305px width the 1440 values were drawn for. Text sizes stay
+ * fluid like everywhere else.
+ *
+ * Column gap is 20px, not the site's 32 -- borders sit at x 80–384, 405–709, 730–1034,
+ * 1055–1359 on the 1440 comp -- and the same 20 separates stacked cards at 390.
+ */
+.team-grid {
+	gap: 1.25rem;
+}
+
 .agent-card {
+	/*
+	 * The comps' strokes are drawn INSIDE the box (Figma default), so the 20/24px
+	 * padding they show is measured from the outer edge and already includes the
+	 * 1px border. Subtracting it keeps the portrait and button at exactly the
+	 * comp's width.
+	 */
+	--agent-pad: calc(1.25rem - 1px);     /* 20 → 24 */
+	--agent-portrait: 16.75rem;           /* 268 → 220 */
+	--agent-badge-hang: 1.125rem;         /* 18px of the 60×40 badge sits below the portrait, both comps */
+	--agent-cta-size: 4rem;               /* 64 → 56 */
+	--agent-cta-pad: 1.5rem;              /* 24 → 20 */
+	--agent-disc: 3rem;                   /* 48 → 36 */
+	--agent-disc-inset: 0.5rem;           /* 8 → 10 */
+
+	display: flex;
+	flex-direction: column;
 	align-items: center;
-	padding: var(--space-l) var(--space-m);
-	gap: var(--space-s);
+	padding: var(--agent-pad);
+	border: 1px solid var(--color-border);
+	border-radius: 0.75rem;               /* 12px, both comps -- tighter than --radius-card */
+	background-color: var(--color-bg);
 	text-align: center;
 }
 
-.agent-card__portrait {
-	position: relative;
-	inline-size: 8rem;
-	block-size: 8rem;
-	margin-block-end: var(--space-xs);
+@media (min-width: 64rem) {
+	.agent-card {
+		--agent-pad: calc(1.5rem - 1px);
+		--agent-portrait: 13.75rem;
+		--agent-cta-size: 3.5rem;
+		--agent-cta-pad: 1.25rem;
+		--agent-disc: 2.25rem;
+		--agent-disc-inset: 0.625rem;
+	}
 }
 
-.agent-card__portrait img {
+/*
+ * The portrait is a fixed-height, full-width crop -- the comps give 268px at 390 and
+ * 220px at 1440 for slightly different aspect ratios, so it is a box the image covers,
+ * not an intrinsic-ratio image. Bottom margin = the badge's overhang plus the gap from
+ * badge to name, which the comps put at 20px (390) → 31px (1440).
+ */
+.agent-card__portrait {
+	position: relative;
+	inline-size: 100%;
+	block-size: var(--agent-portrait);
+	margin-block-end: calc(var(--agent-badge-hang) + clamp(1.25rem, 0.995rem + 1.048vw, 1.9375rem));
+}
+
+.agent-card__portrait img,
+.agent-card__portrait-placeholder {
+	display: block;
 	inline-size: 100%;
 	block-size: 100%;
-	border-radius: var(--radius-pill);
+	border-radius: 0.625rem;   /* 10px */
 	object-fit: cover;
 }
 
@@ -1419,30 +1483,26 @@ hr {
 	display: flex;
 	align-items: center;
 	justify-content: center;
-	inline-size: 100%;
-	block-size: 100%;
-	border-radius: var(--radius-pill);
 	background-color: var(--color-surface-raised);
 	color: var(--color-accent-tint);
 	font-size: var(--step-h3);
 	font-weight: var(--weight-semibold);
 }
 
-/* Overlapping badge, pinned to the bottom-centre of the portrait. */
+/* 60×40 accent pill straddling the portrait's bottom edge, centred. */
 .agent-card__social {
 	position: absolute;
-	inset-block-end: -0.375rem;
+	inset-block-end: calc(-1 * var(--agent-badge-hang));
 	inset-inline-start: 50%;
 	transform: translateX(-50%);
 	display: inline-flex;
 	align-items: center;
 	justify-content: center;
-	inline-size: 2.25rem;
-	block-size: 2.25rem;
+	inline-size: 3.75rem;
+	block-size: 2.5rem;
 	border-radius: var(--radius-pill);
 	background-color: var(--color-accent);
 	color: var(--color-on-accent);
-	border: 3px solid var(--color-surface);
 }
 
 .agent-card__social:hover {
@@ -1452,17 +1512,47 @@ hr {
 
 .agent-card__name {
 	margin: 0;
-	font-size: var(--step-h4);
+	font-size: 1.25rem;        /* 20px at both comps */
+	line-height: 1.5;
 }
 
 .agent-card__role {
-	margin: 0;
+	margin: var(--space-3xs) 0 0;
 	color: var(--color-text-muted);
-	font-size: var(--step-body-sm);
+	font-size: var(--step-body-fluid);
+	line-height: var(--leading-compact);
 }
 
+/*
+ * "Say Hello 👋": a full-width surface pill with the send icon on its own accent disc
+ * at the trailing end. The disc is the icon's own padding + background rather than an
+ * extra wrapper span, so estatein_button() needs no new markup to produce it. Sizes:
+ * pill 64/56 tall, disc 48/36 inset 8/10, label 14→16 with 24/20 leading padding.
+ */
 .agent-card__contact {
-	margin-block-start: var(--space-2xs);
+	inline-size: 100%;
+	justify-content: space-between;
+	block-size: var(--agent-cta-size);
+	margin-block-start: clamp(1.0625rem, 1.016rem + 0.19vw, 1.1875rem);   /* 17 → 19 */
+	/* Same inside-stroke correction as the card padding: the pill's 1px border is part of the inset. */
+	padding: 0 calc(var(--agent-disc-inset) - 1px) 0 calc(var(--agent-cta-pad) - 1px);
+	border-radius: var(--radius-pill);
+	font-size: var(--step-body-fluid);
+}
+
+.agent-card__contact .icon {
+	box-sizing: border-box;
+	inline-size: var(--agent-disc);
+	block-size: var(--agent-disc);
+	padding: calc((var(--agent-disc) - 1.375rem) / 2);
+	border-radius: var(--radius-pill);
+	background-color: var(--color-accent);
+	color: var(--color-on-accent);
+	transition: background-color var(--transition-fast);
+}
+
+.agent-card__contact:hover .icon {
+	background-color: var(--color-accent-hover);
 }
 
 /* --- Testimonial card ---------------------------------------------------- */
@@ -1612,7 +1702,8 @@ hr {
 	display: flex;
 	flex-direction: column;
 	gap: var(--space-l);
-	margin-block-end: var(--space-2xl);
+	/* Lead-to-content gap measures 40px on the 390 comps and 60px on the 1440 ones. */
+	margin-block-end: clamp(2.5rem, 2.036rem + 1.905vw, 3.75rem);
 }
 
 .section-header__marker {
@@ -1625,19 +1716,37 @@ hr {
 	max-inline-size: 30ch;
 }
 
+/*
+ * The lead is 14px at 390 and 16px at 1440 (the 1920 export bumps it to 18, a fluid
+ * variant not chased). Its measure is a pixel cap, not a character count: on the About
+ * comp the three full-width leads wrap at "…platform that | transcended", "…guide | to
+ * how" and "…real estate | dreams", which brackets the box between 1027 and 1038px
+ * wide. Browsers set Urbanist about 1% tighter than the Figma export does (the same
+ * "…platform that" measures 1018px here against 1027 there), so 1020px is the value
+ * that reproduces every one of those breaks on screen. The gap below the heading is
+ * 8px, not the stack's usual 16.
+ */
 .section-header__lead {
-	margin: var(--space-s) 0 0;
-	max-inline-size: 60ch;
+	margin: var(--space-2xs) 0 0;
+	max-inline-size: 63.75rem;
 	color: var(--color-text-muted);
-	font-size: var(--step-body-lg);
+	font-size: var(--step-body-fluid);
+	line-height: var(--leading-compact);
 }
 
 @media (min-width: 64rem) {
+	/*
+	 * When a header carries a button, the Home comps wrap its lead well short of the
+	 * 1030px cap: Featured Properties (155px button) breaks at "…available | through",
+	 * FAQ (127px button) at "…clarity and | assist", Testimonials (180px button) fits
+	 * its lead on one 946px line. All three resolve only if roughly 150px separates
+	 * the intro column from the button -- so that is the gap, oversized as it looks.
+	 */
 	.section-header {
 		flex-direction: row;
 		align-items: flex-end;
 		justify-content: space-between;
-		gap: var(--space-3xl);
+		gap: 9.375rem;
 	}
 
 	.section-header__action {
@@ -2250,7 +2359,7 @@ hr {
  */
 .step-grid {
 	--step-rhythm: clamp(1.875rem, 1.643rem + 0.95vw, 2.5rem);   /* 30 → 40 */
-	--step-text: clamp(0.875rem, 0.829rem + 0.19vw, 1rem);       /* 14 → 16 */
+	--step-text: var(--step-body-fluid);                         /* 14 → 16 */
 	--step-title: clamp(1.125rem, 1.079rem + 0.19vw, 1.25rem);   /* 18 → 20 */
 
 	row-gap: var(--step-rhythm);

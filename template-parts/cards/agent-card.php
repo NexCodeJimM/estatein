@@ -26,7 +26,7 @@ $estatein_role    = function_exists( 'get_field' ) ? get_field( 'role', $estatei
 $estatein_email   = function_exists( 'get_field' ) ? get_field( 'email', $estatein_post_id ) : '';
 $estatein_twitter = function_exists( 'get_field' ) ? get_field( 'social_twitter', $estatein_post_id ) : '';
 ?>
-<article class="card agent-card">
+<article class="agent-card">
 	<div class="agent-card__portrait">
 		<?php if ( has_post_thumbnail( $estatein_post_id ) ) : ?>
 			<?php echo wp_get_attachment_image( get_post_thumbnail_id( $estatein_post_id ), 'estatein-agent', false, array( 'loading' => 'lazy', 'decoding' => 'async' ) ); ?>
@@ -38,7 +38,7 @@ $estatein_twitter = function_exists( 'get_field' ) ? get_field( 'social_twitter'
 
 		<?php if ( $estatein_twitter ) : ?>
 			<a class="agent-card__social" href="<?php echo esc_url( $estatein_twitter ); ?>" rel="noopener noreferrer" target="_blank">
-				<?php estatein_icon( 'twitter', array( 'size' => 16 ) ); ?>
+				<?php estatein_icon( 'twitter', array( 'size' => 22 ) ); ?>
 				<span class="visually-hidden">
 					<?php
 					printf(
@@ -74,6 +74,7 @@ $estatein_twitter = function_exists( 'get_field' ) ? get_field( 'social_twitter'
 					'url'         => 'mailto:' . $estatein_email,
 				'variant'     => 'secondary',
 				'icon'        => 'send',
+				'icon_size'   => 22,
 				'class'       => 'agent-card__contact',
 			)
 		);

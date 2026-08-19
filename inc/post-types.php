@@ -84,7 +84,8 @@ function estatein_register_agent_cpt() {
 			'public'       => true,
 			'menu_icon'    => 'dashicons-businessperson',
 			'menu_position' => 21,
-			'supports'     => array( 'title', 'editor', 'thumbnail' ),
+			// page-attributes exposes the Order box; the team grid sorts on it.
+			'supports'     => array( 'title', 'editor', 'thumbnail', 'page-attributes' ),
 			'has_archive'  => false,
 			'rewrite'      => array(
 				'slug'       => 'agents',

@@ -71,8 +71,13 @@ function estatein_icon_registry() {
 			'path' => '<path fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" d="M7 17 17 7M8 7h9v9"/>',
 		),
 
+		/*
+		 * Paper plane pointing up-right with a diagonal fold slot and three motion
+		 * dashes trailing off its tail -- traced from the "Say Hello" button on the
+		 * About comp, where an earlier horizontal-slot plane read as the wrong glyph.
+		 */
 		'send' => array(
-			'path' => '<path fill="currentColor" d="M21.4 11.1 4.6 3.2a1 1 0 0 0-1.4 1.2L5.5 11H12a1 1 0 0 1 0 2H5.5l-2.3 6.6a1 1 0 0 0 1.4 1.2l16.8-7.9a1 1 0 0 0 0-1.8Z"/>',
+			'path' => '<path fill="currentColor" d="M20.6 3.4 3.6 10.2l6.9 2.9Z"/><path fill="currentColor" d="M20.6 3.4 11.9 14.3l1.6 6.3Z"/><path fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" d="m5 16.6 1.8-1.4M8.6 18l1.6-1.4M9.2 21.4l1.4-1.6"/>',
 		),
 
 		'mail' => array(
