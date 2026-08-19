@@ -2067,8 +2067,8 @@ hr {
 .hero__inner {
 	position: relative; /* Positioning context for the seam ornament. */
 	display: grid;
-	gap: var(--space-2xl);
-	padding-block: var(--space-2xl) var(--space-3xl);
+	gap: 3.5625rem;   /* 57 at 390: the badge hangs 41 under the image, then 16 to the h1 */
+	padding-block: var(--space-xl) var(--space-3xl);
 }
 
 /* The 390 comp leads with the image, then the copy. Source order keeps the h1 first
@@ -2083,55 +2083,90 @@ hr {
 	}
 }
 
+/*
+ * Rhythm and sizes from the 1440 comp: a 46px two-line h1, 20 to a 16px lead that
+ * wraps inside ~620px ("…to find the | home"), 50 to the 49px buttons, 50 to a row of
+ * three 194x100 stat cards (20px padding, 30px number on a 1.2 line, 16px label).
+ */
 .hero__content {
 	display: flex;
 	flex-direction: column;
 	align-items: flex-start;
-	gap: var(--space-l);
 }
 
 .hero__heading {
-	max-inline-size: 20ch;
+	margin: 0;
+	max-inline-size: 29rem;
+	font-size: clamp(1.75rem, 1.281rem + 1.924vw, 2.875rem);   /* 28 → 46 */
+	line-height: 1.2;
 }
 
 .hero__lead {
-	margin: 0;
-	max-inline-size: 42ch;
+	margin: 1rem 0 0;   /* 16 at 390, 20 at 1440 (set below) */
+	max-inline-size: 38.25rem;   /* 612: reproduces the comp's wrap at the browser's tighter setting */
 	color: var(--color-text-muted);
-	font-size: var(--step-body-lg);
+	font-size: var(--step-body-fluid);
+	line-height: var(--leading-compact);
 }
 
 .hero__actions {
 	display: flex;
-	flex-wrap: wrap;
-	gap: var(--space-s);
-}
-
-.hero__stats {
-	display: grid;
-	grid-template-columns: repeat(3, minmax(0, 1fr));
+	flex-direction: column;
 	gap: var(--space-s);
 	inline-size: 100%;
-	margin-block-start: var(--space-s);
+	margin-block-start: 2.5rem;
+}
+
+/* Stacked, full-width buttons on the 390 comp; a row from 768. */
+.hero__actions .btn {
+	inline-size: 100%;
+}
+
+@media (min-width: 48rem) {
+	.hero__actions {
+		flex-direction: row;
+		flex-wrap: wrap;
+	}
+
+	.hero__actions .btn {
+		inline-size: auto;
+	}
+}
+
+/* 390: two cards then one spanning, 12 apart, centred text, 24px number. */
+.hero__stats {
+	display: grid;
+	grid-template-columns: repeat(2, minmax(0, 1fr));
+	gap: 0.75rem;
+	inline-size: 100%;
+	margin-block-start: 2.5rem;
+}
+
+.hero__stat:last-child:nth-child(odd) {
+	grid-column: 1 / -1;
 }
 
 .hero__stat {
 	display: flex;
 	flex-direction: column;
-	gap: var(--space-3xs);
-	padding: var(--space-s);
+	align-items: center;
+	text-align: center;
+	padding: calc(1.25rem - 1px);
 	background-color: var(--color-surface);
-	border-radius: var(--radius-card);
+	border: 1px solid var(--color-border);
+	border-radius: 0.625rem;
 }
 
 .hero__stat-number {
-	font-size: var(--step-h3);
-	font-weight: var(--weight-bold);
+	font-size: clamp(1.5rem, 1.314rem + 0.76vw, 1.875rem);   /* 24 → 30 */
+	line-height: 1.2;
+	font-weight: var(--weight-semibold);
 }
 
 .hero__stat-label {
 	color: var(--color-text-muted);
-	font-size: var(--step-body-sm);
+	font-size: var(--step-body-fluid);
+	line-height: var(--leading-compact);
 }
 
 .hero__media {
@@ -2140,8 +2175,9 @@ hr {
 
 .hero__image {
 	inline-size: 100%;
-	block-size: 20rem;
-	border-radius: var(--radius-card);
+	aspect-ratio: 358 / 302;   /* the 390 comp's 358x302 frame */
+	block-size: auto;
+	border-radius: 0.75rem;
 	object-fit: cover;
 }
 
@@ -2167,10 +2203,18 @@ hr {
  * own, there is no text/image seam in the stacked layout, and leaving it in overlapped
  * and obscured the h1.
  */
+/*
+ * 390: the 118px ornament overlaps the image's bottom-left corner -- left edge flush
+ * with the container, centre 18px above the image's bottom -- and the h1 starts 16px
+ * under it. From 1024 it moves to the text/image seam (below).
+ */
 .hero__badge {
-	display: none;
+	display: block;
 	position: absolute;
 	z-index: 2;
+	inset-inline-start: 0;
+	inset-block-end: -2.5625rem;
+	inline-size: 7.375rem;
 	pointer-events: none;
 }
 
@@ -2187,10 +2231,36 @@ hr {
 		 * the export, allowing for its 7px frame), which is 30px right of the true
 		 * midpoint. The right column is only a spacer reserving flow space for the
 		 * absolutely-positioned image.
+		 *
+		 * 615px tall at 1440 (rule to strip), with the copy centred in it -- the comp
+		 * leaves 98 above the h1 and 92 below the stat cards.
 		 */
 		grid-template-columns: 52% minmax(0, 1fr);
 		align-items: center;
 		gap: 0;
+		min-block-size: 38.4375rem;
+		padding-block: 3rem;
+	}
+
+	.hero__lead {
+		margin-block-start: 1.25rem;
+	}
+
+	.hero__actions,
+	.hero__stats {
+		margin-block-start: 3.125rem;   /* 50px */
+	}
+
+	.hero__stats {
+		grid-template-columns: repeat(3, minmax(0, 1fr));
+		gap: var(--space-s);
+	}
+
+	.hero__stat,
+	.hero__stat:last-child:nth-child(odd) {
+		grid-column: auto;
+		align-items: flex-start;
+		text-align: start;
 	}
 
 	/* Keep copy and stat cards clear of the seam instead of butting against it. */
@@ -2240,10 +2310,11 @@ hr {
 	 * below the top of the hero -- i.e. 145 - 64.5 = 80px from .hero__inner's top
 	 * edge, which is flush with the hero section's own top.
 	 */
+	/* Inside .hero__media, whose left edge IS the 52% seam. */
 	.hero__badge {
-		display: block;
 		inset-block-start: 5rem;          /* 80px */
-		inset-inline-start: 52%;
+		inset-block-end: auto;
+		inset-inline-start: 0;
 		transform: translateX(-50%);
 		inline-size: 8.0625rem;           /* 129px */
 	}

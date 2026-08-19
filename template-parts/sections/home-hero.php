@@ -65,6 +65,9 @@ $estatein_stats = array(
 				<?php endforeach; ?>
 			</div>
 
+		</div>
+
+		<div class="hero__media">
 			<?php
 			/*
 			 * The "Discover Your Dream Property" seam ornament is the client-supplied
@@ -73,7 +76,9 @@ $estatein_stats = array(
 			 *
 			 * AVIF with a PNG fallback: the source asset is AVIF, which Safari only
 			 * supports from 16.4, so <picture> keeps older browsers from showing a
-			 * broken image. Purely decorative, hence empty alt and aria-hidden.
+			 * broken image. Purely decorative, hence empty alt and aria-hidden. It lives
+			 * inside the media block so one rule set anchors it to the image's bottom-left
+			 * corner at 390 and to the text/image seam (this block's left edge) at 1024.
 			 */
 			?>
 			<picture class="hero__badge" aria-hidden="true">
@@ -83,9 +88,6 @@ $estatein_stats = array(
 					width="175" height="175" alt="" loading="eager" decoding="async"
 				>
 			</picture>
-		</div>
-
-		<div class="hero__media">
 			<?php if ( $estatein_hero_image ) : ?>
 				<img class="hero__image" src="<?php echo esc_url( $estatein_hero_image ); ?>" alt="" loading="eager" fetchpriority="high">
 			<?php else : ?>
