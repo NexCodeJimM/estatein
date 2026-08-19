@@ -1074,11 +1074,17 @@ hr {
 	align-items: flex-start;
 }
 
+/*
+ * 1440 comp: logo 80 below the rule, the five nav columns starting at x=486 -- brand
+ * column 304 wide plus 102 of gap -- each column as wide as its longest link with the
+ * leftover spread evenly (486 / 665 / 846 / 1015 / 1265 = space-between), 18px
+ * headings and links on a 40px pitch, and a 304x52 newsletter field.
+ */
 @media (min-width: 64rem) {
 	.site-footer__inner {
-		grid-template-columns: minmax(0, 22rem) minmax(0, 1fr);
-		gap: var(--space-3xl);
-		padding-block: var(--space-3xl);
+		grid-template-columns: 19rem minmax(0, 1fr);
+		gap: 6.375rem;
+		padding-block: 5rem;
 	}
 }
 
@@ -1086,14 +1092,15 @@ hr {
 
 .newsletter {
 	inline-size: 100%;
-	max-inline-size: 26rem;
+	max-inline-size: 19rem;   /* 304px on the comp */
 }
 
 .newsletter__field {
 	display: flex;
 	align-items: center;
-	gap: var(--space-2xs);
-	padding-inline: var(--space-s);
+	gap: 0.625rem;
+	block-size: 3.25rem;   /* 52px */
+	padding-inline: calc(1.25rem - 1px) calc(0.75rem - 1px);
 	background-color: var(--color-surface);
 	border: 1px solid var(--color-border);
 	border-radius: var(--radius-input);
@@ -1151,8 +1158,9 @@ hr {
 
 .footer-nav__heading {
 	margin: 0;
-	font-size: var(--step-body);
+	font-size: var(--step-body-lg);   /* 18 */
 	font-weight: var(--weight-regular);
+	line-height: var(--leading-compact);
 	color: var(--color-text-muted);
 }
 
@@ -1164,14 +1172,15 @@ hr {
 .footer-nav__list {
 	display: flex;
 	flex-direction: column;
-	gap: var(--space-xs);
+	gap: 0.8125rem;   /* 27px line + 13 = the comp's 40px pitch */
 	margin: 0;
 	padding: 0;
 	list-style: none;
 }
 
 .footer-nav__link {
-	font-size: var(--step-body);
+	font-size: var(--step-body-lg);   /* 18 */
+	line-height: var(--leading-compact);
 	color: var(--color-text);
 	text-decoration: none;
 }
@@ -1189,12 +1198,15 @@ hr {
 
 @media (min-width: 64rem) {
 	.footer-nav {
-		grid-template-columns: repeat(5, minmax(0, 1fr));
-		gap: var(--space-m);
+		display: flex;
+		justify-content: space-between;
+		gap: var(--space-l);
 	}
 
 	/* The 1440 comp drops the separators once the columns sit side by side. */
 	.footer-nav__column {
+		flex: 0 0 auto;
+		gap: 1.25rem;
 		padding-block-end: 0;
 		border-block-end: 0;
 	}
@@ -1211,14 +1223,14 @@ hr {
 	flex-direction: column;
 	align-items: center;
 	gap: var(--space-m);
-	padding-block: var(--space-m);
+	padding-block: 0.875rem;   /* 14px: a 68px bar around 40px social discs on the comp */
 	text-align: center;
 }
 
 .site-footer__copyright {
 	margin: 0;
-	font-size: var(--step-body-sm);
-	color: var(--color-text-muted);
+	font-size: var(--step-body);
+	color: var(--color-text);
 }
 
 @media (min-width: 48rem) {
@@ -1245,10 +1257,10 @@ hr {
 	display: inline-flex;
 	align-items: center;
 	justify-content: center;
-	inline-size: 2.75rem;
-	block-size: 2.75rem;
+	inline-size: 2.5rem;
+	block-size: 2.5rem;
 	border-radius: var(--radius-pill);
-	background-color: var(--color-surface-raised);
+	background-color: var(--color-bg);
 	color: var(--color-text);
 	transition: background-color var(--transition-fast), color var(--transition-fast);
 }
@@ -1266,9 +1278,9 @@ hr {
 }
 
 .site-footer__terms {
-	font-size: var(--step-body-sm);
-	color: var(--color-text-muted);
-	text-decoration: underline;
+	font-size: var(--step-body);
+	color: var(--color-text);
+	text-decoration: none;
 }
 
 .site-footer__terms:hover {
@@ -1955,32 +1967,21 @@ hr {
  * closed by a 1px rule. Measured on the 1440 exports the h1 cap top sits 116px below
  * the header and the rule 100px below the lead; on the 390 export both are 50px.
  */
+/*
+ * The band is a gradient, not an image. Sampling the Properties, Services and Contact
+ * exports row by row gives the same ramp on all three: #1F1F1F at the left edge
+ * falling to the #141414 page colour by x≈640 (#1D at 100, #1B at 190, #1A at 280,
+ * #18 at 370, #15 at 550), with a slight vertical fall as well (#1F at the top-left
+ * corner, #1C by the bottom-left). One radial gradient anchored at the top-left
+ * corner reproduces both axes. An earlier pass painted the wavy line-art here; the
+ * comps keep that for the announcement bar only.
+ */
 .page-hero {
 	position: relative;
 	padding-block: 3.125rem;                 /* 50 → 100 */
-	background-color: var(--color-surface);
+	background-color: var(--color-bg);
+	background-image: radial-gradient(ellipse 40rem 70rem at 0 0, #1F1F1F 0%, #141414 100%);
 	border-block-end: 1px solid var(--color-border);
-	isolation: isolate;
-}
-
-/*
- * Fainter than the announcement bar's 0.55: the comp's hero band averages #1D–#1E over
- * the #1A surface (+3.5 on a 0–255 scale) with its brightest line-work peaking around
- * #26. Screening the artwork's ~22-value field at 0.2 reproduces both numbers; 0.55
- * read as stripes across a band this tall.
- */
-.page-hero::before {
-	content: "";
-	position: absolute;
-	inset: 0;
-	z-index: -1;
-	background-image: url("../images/wavy.png");
-	background-size: cover;
-	background-position: center;
-	background-repeat: no-repeat;
-	mix-blend-mode: screen;
-	opacity: 0.2;
-	pointer-events: none;
 }
 
 /*
@@ -2379,43 +2380,32 @@ hr {
    17. Components — FAQ card
    ========================================================================== */
 
+/*
+ * 413x281 on the 1440 Home comp: 40px padding, a 20px question reserved at two
+ * lines so every card's answer and button start on the same row regardless of how
+ * long each question is (the comp's one-line third card confirms this), 24 to a 16px
+ * answer, 24 to the Read More button.
+ */
 .faq-card {
-	padding: var(--space-l);
+	padding: calc(2.5rem - 1px);
 	gap: var(--space-m);
 }
 
-/*
- * Reserve two lines for the question so the answer and the Read More button line up
- * across all three cards regardless of how long each question is -- the comp shows
- * card 3's one-line question with its answer still starting at the same y as the
- * two-line questions beside it.
- */
-/*
- * 20px, not the 24px --step-h4 default. Measured against the comp: card 3's
- * single-line question renders 332px wide there, versus 398px at 24px here -- a
- * ratio that puts the true size at ~20px. The oversized text was also forcing
- * card 2's question onto a third line, which pushed its answer out of line with
- * its neighbours'.
- *
- * The 2-line reserve then keeps every card's answer and button on the same
- * baseline regardless of question length, as the comp shows for its one-line
- * third card.
- */
 .faq-card__question {
 	margin: 0;
-	min-block-size: calc(2em * var(--leading-heading));
+	min-block-size: 3.75rem;   /* two 30px lines */
 	font-size: 1.25rem;
-	line-height: var(--leading-heading);
+	line-height: 1.5;
 	font-weight: var(--weight-semibold);
 }
 
 .faq-card__answer {
 	margin: 0;
 	color: var(--color-text-muted);
-	line-height: var(--leading-body);
+	font-size: var(--step-body-fluid);
+	line-height: var(--leading-compact);
 }
 
-/* Pinned to the bottom so the buttons align even if an answer runs long. */
 .faq-card__action {
 	margin-block-start: auto;
 }

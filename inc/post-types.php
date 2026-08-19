@@ -288,7 +288,7 @@ function estatein_register_faq_cpt() {
 			'public'       => true,
 			'menu_icon'    => 'dashicons-editor-help',
 			'menu_position' => 23,
-			'supports'     => array( 'title' ),
+			'supports'     => array( 'title', 'page-attributes' ),
 			'has_archive'  => 'faqs',
 			'rewrite'      => array(
 				'slug'       => 'faqs',
