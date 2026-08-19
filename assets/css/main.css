@@ -130,6 +130,13 @@ p, h1, h2, h3, h4, h5, h6, li, dd {
 	--color-surface: #1A1A1A;       /* Header, footer, cards, inputs. */
 	--color-surface-raised: #262626; /* Pills, hover states, nested boxes. */
 	--color-border: #262626;
+	/*
+	 * The lighter ring drawn outside certain cards' borders (About's Our Achievements
+	 * and Our Values, and the home/services feature strip). Reading across a card edge
+	 * in the comps gives #141414 | 6px #191919 | 1px #262626 | #141414 -- the ring is
+	 * what makes those borders read as "thick".
+	 */
+	--color-frame: #191919;
 
 	/* --- Text ------------------------------------------------------------- */
 	--color-text: #FFFFFF;
@@ -1904,19 +1911,15 @@ hr {
 	}
 
 	/*
-	 * Rounded on the leading edge only -- the trailing edge runs off-screen, so a
-	 * radius there would never be seen.
-	 *
-	 * NOTE: the comps actually show this image with square corners. Verified by
-	 * sampling the seam at 1440 and 1920: the #141414 -> image transition is a hard
-	 * edge at the same x for every row from the hero's top to its bottom, with no
-	 * antialiased inset near the corners. Rounding is applied here because it was
-	 * explicitly requested; flag if the comp's square corners are preferred.
+	 * Square corners, matching the comp. Verified by sampling the seam at 1440 and
+	 * 1920: the #141414 -> image transition is a hard edge at the same x for every
+	 * row from the hero's top to its bottom, with no antialiased inset at either
+	 * corner.
 	 */
 	.hero__image {
 		block-size: 100%;
 		min-block-size: 32rem;
-		border-radius: var(--radius-card) 0 0 var(--radius-card);
+		border-radius: 0;
 	}
 
 	/*
@@ -1947,8 +1950,8 @@ hr {
  * cards), then a bordered inner panel on the page colour holding the card grid.
  */
 .feature-strip {
-	background-color: #191919;
-	padding-block: 0.375rem;   /* the 6px light band above and below */
+	background-color: var(--color-frame);
+	padding-block: 0.375rem;   /* the same 6px frame, as a band above and below */
 }
 
 .feature-strip__panel {
@@ -2133,6 +2136,7 @@ hr {
 	background-color: var(--color-bg);
 	border: 1px solid var(--color-border);
 	border-radius: var(--radius-card);
+	box-shadow: 0 0 0 6px var(--color-frame); /* Same framed treatment -- see .plain-card. */
 }
 
 /*
@@ -2209,8 +2213,14 @@ hr {
    19. Components — plain card (Our Achievements)
    ========================================================================== */
 
+/*
+ * Framed: 1px border plus a 6px --color-frame ring outside it. Measured on the comp
+ * across both a card's outer edge and the gap between two cards -- the ring plateaus
+ * at #191919 for ~6px on every side before falling back to the page colour.
+ */
 .plain-card {
 	padding: var(--space-l);
+	box-shadow: 0 0 0 6px var(--color-frame);
 }
 
 .plain-card__title {
