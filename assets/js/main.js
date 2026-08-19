@@ -354,9 +354,24 @@
 			return first.getBoundingClientRect().width || track.clientWidth || 1;
 		}
 
-		/** Scroll by exactly one card in the given direction. */
+		/**
+		 * Scroll by exactly one card in the given direction.
+		 *
+		 * Clamped to the track's own range and dispatched as an absolute scrollTo
+		 * rather than a relative scrollBy, so the destination is known up front --
+		 * which lets the counter and the button states update from it immediately
+		 * instead of waiting on the debounced scroll listener. Nothing else drove
+		 * them before, so a smooth scroll that got interrupted (or a browser that
+		 * coalesced the events) left "01 of 60" on screen next to a moved track.
+		 *
+		 * @param {number} direction -1 for previous, 1 for next.
+		 */
 		function scrollByCard( direction ) {
-			track.scrollBy( { left: direction * cardStep(), behavior: 'smooth' } );
+			var max = Math.max( 0, track.scrollWidth - track.clientWidth );
+			var target = Math.min( max, Math.max( 0, track.scrollLeft + ( direction * cardStep() ) ) );
+
+			track.scrollTo( { left: target, behavior: 'smooth' } );
+			syncFromScroll( target );
 		}
 
 		if ( prev ) {
@@ -380,15 +395,21 @@
 		 */
 		var scrollTimer = null;
 
-		function syncFromScroll() {
+		/**
+		 * @param {number} [position] Scroll position to read state from. Defaults to
+		 *                            the track's current one; scrollByCard passes the
+		 *                            position it is animating towards.
+		 */
+		function syncFromScroll( position ) {
 			var step = cardStep();
 			var total = track.children.length;
+			var left = 'number' === typeof position ? position : track.scrollLeft;
 
-			var atStart = track.scrollLeft <= 1;
-			var atEnd = track.scrollLeft >= track.scrollWidth - track.clientWidth - 1;
+			var atStart = left <= 1;
+			var atEnd = left >= track.scrollWidth - track.clientWidth - 1;
 
 			// Index of the leading visible card, 1-based.
-			var index = Math.min( total, Math.round( track.scrollLeft / step ) + 1 );
+			var index = Math.min( total, Math.round( left / step ) + 1 );
 
 			if ( atStart ) {
 				index = 1;
@@ -411,16 +432,21 @@
 			}
 		}
 
+		// Still listen, so dragging/swiping the track by hand stays in sync too.
 		track.addEventListener( 'scroll', function () {
 			window.clearTimeout( scrollTimer );
-			scrollTimer = window.setTimeout( syncFromScroll, 100 );
+			scrollTimer = window.setTimeout( function () {
+				syncFromScroll();
+			}, 100 );
 		} );
 
 		// Recompute on resize: the step size changes with the breakpoint.
 		var resizeTimer = null;
 		window.addEventListener( 'resize', function () {
 			window.clearTimeout( resizeTimer );
-			resizeTimer = window.setTimeout( syncFromScroll, 150 );
+			resizeTimer = window.setTimeout( function () {
+				syncFromScroll();
+			}, 150 );
 		} );
 
 		syncFromScroll();

@@ -137,6 +137,49 @@ function estatein_register_testimonial_cpt() {
 add_action( 'init', 'estatein_register_testimonial_cpt' );
 
 /**
+ * Register the `client` post type.
+ *
+ * The title holds the company name; since-year, domain, category, quote and website
+ * are ACF fields (see acf-json/group_client_details.json).
+ *
+ * Not public, unlike agents: there is no design for a single-client page, so giving
+ * these their own URLs would only expose an unstyled template to visitors and to
+ * search. They exist purely to fill the About page's carousel, so they get an admin
+ * UI and nothing else. `page-attributes` exposes the Order box, which is what the
+ * carousel sorts on -- the sequence is editorial, not chronological.
+ */
+function estatein_register_client_cpt() {
+	register_post_type(
+		'client',
+		array(
+			'labels'             => array(
+				'name'               => __( 'Clients', 'estatein' ),
+				'singular_name'      => __( 'Client', 'estatein' ),
+				'add_new_item'       => __( 'Add New Client', 'estatein' ),
+				'edit_item'          => __( 'Edit Client', 'estatein' ),
+				'new_item'           => __( 'New Client', 'estatein' ),
+				'search_items'       => __( 'Search Clients', 'estatein' ),
+				'not_found'          => __( 'No clients found', 'estatein' ),
+				'not_found_in_trash' => __( 'No clients found in Trash', 'estatein' ),
+				'all_items'          => __( 'All Clients', 'estatein' ),
+			),
+			'public'             => false,
+			'show_ui'            => true,
+			'show_in_menu'       => true,
+			'publicly_queryable' => false,
+			'exclude_from_search' => true,
+			'menu_icon'          => 'dashicons-groups',
+			'menu_position'      => 23,
+			'supports'           => array( 'title', 'page-attributes' ),
+			'has_archive'        => false,
+			'rewrite'            => false,
+			'show_in_rest'       => true,
+		)
+	);
+}
+add_action( 'init', 'estatein_register_client_cpt' );
+
+/**
  * Register the property taxonomies.
  *
  * All three are hierarchical. None of them actually needs parent/child nesting today,
