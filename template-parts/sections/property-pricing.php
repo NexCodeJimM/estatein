@@ -124,7 +124,7 @@ $estatein_head = function ( $title ) {
 						$estatein_row( __( 'Legal Fees', 'estatein' ), estatein_format_price( $estatein_legal_fees ), __( 'Approximate cost for legal services, including title transfer', 'estatein' ) );
 						$estatein_row( __( 'Home Inspection', 'estatein' ), estatein_format_price( $estatein_inspection ), __( 'Recommended for due diligence', 'estatein' ) );
 						$estatein_row( __( 'Property Insurance', 'estatein' ), estatein_format_price( $estatein_insurance_yr ), __( 'Annual cost for comprehensive property insurance', 'estatein' ) );
-						$estatein_row( __( 'Mortgage Fees', 'estatein' ), $estatein_mortgage_note ? $estatein_mortgage_note : '—', __( 'If applicable, consult with your lender for specific details', 'estatein' ) );
+						$estatein_row( __( 'Mortgage Fees', 'estatein' ), __( 'Varies', 'estatein' ), __( 'If applicable, consult with your lender for specific details', 'estatein' ) );
 						?>
 					</div>
 				</div>
@@ -157,7 +157,7 @@ $estatein_head = function ( $title ) {
 						<?php
 						$estatein_row( __( 'Property Taxes', 'estatein' ), estatein_format_price( $estatein_monthly_tax ) );
 						$estatein_row( __( "Homeowners' Association Fee", 'estatein' ), estatein_format_price( $estatein_hoa_fee ) );
-						$estatein_row( __( 'Mortgage Payment', 'estatein' ), $estatein_mortgage_note ? $estatein_mortgage_note : '—', __( 'If applicable', 'estatein' ) );
+						$estatein_row( __( 'Mortgage Payment', 'estatein' ), $estatein_mortgage_note ? $estatein_mortgage_note : __( 'Varies based on terms and interest rate', 'estatein' ), __( 'If applicable', 'estatein' ) );
 						$estatein_row( __( 'Property Insurance', 'estatein' ), estatein_format_price( $estatein_insurance_mo ), __( 'Approximate monthly cost', 'estatein' ) );
 						?>
 					</div>

@@ -91,6 +91,14 @@ $estatein_method  = $estatein_v( 'contact_method' ) ? $estatein_v( 'contact_meth
 					<?php estatein_form_error( 'phone', 'enquiry-phone', $estatein_result ); ?>
 				</div>
 
+				<?php
+				/*
+				 * The Properties-page version asks for search preferences; the single-
+				 * property comp asks only name, email, phone and message -- the property is
+				 * already chosen -- so the preference fields are skipped in the split layout.
+				 */
+				?>
+				<?php if ( 'split' !== $estatein_layout ) : ?>
 				<div class="form-field">
 					<label for="enquiry-location"><?php esc_html_e( 'Preferred Location', 'estatein' ); ?></label>
 					<span class="form-select">
@@ -173,13 +181,14 @@ $estatein_method  = $estatein_v( 'contact_method' ) ? $estatein_v( 'contact_meth
 						</label>
 					</div>
 				</fieldset>
+				<?php endif; ?>
 
 				<?php if ( $estatein_selected ) : ?>
 					<div class="form-field form-field--full">
 						<label for="enquiry-property"><?php esc_html_e( 'Selected Property', 'estatein' ); ?></label>
 						<div class="form-static-value" id="enquiry-property">
-							<?php estatein_icon( 'pin', array( 'size' => 18 ) ); ?>
-							<?php echo esc_html( $estatein_selected ); ?>
+							<span><?php echo esc_html( $estatein_selected ); ?></span>
+							<?php estatein_icon( 'pin', array( 'size' => 20 ) ); ?>
 						</div>
 						<input type="hidden" name="selected_property" value="<?php echo esc_attr( $estatein_selected ); ?>">
 					</div>

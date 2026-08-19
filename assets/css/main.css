@@ -3151,8 +3151,13 @@ hr {
 .form-static-value {
 	display: flex;
 	align-items: center;
+	justify-content: space-between;
 	gap: var(--space-2xs);
-	color: var(--color-text-muted);
+	color: var(--color-text);
+}
+
+.form-static-value .icon {
+	flex: 0 0 auto;
 }
 
 /*
@@ -3721,6 +3726,11 @@ hr {
 
 	.enquiry--split .section-header {
 		margin-block-end: 0;
+	}
+
+	/* 40px in the narrow column -- "Inquire About Seaside | Serenity Villa" on the comp. */
+	.enquiry--split .section-header__heading {
+		font-size: 2.5rem;
 	}
 
 	.form-grid--2 {
