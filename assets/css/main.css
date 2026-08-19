@@ -1799,14 +1799,55 @@ hr {
 	}
 }
 
+/*
+ * Two different arrangements, both taken from the comps. At 390 the arrows sit hard
+ * against the container's edges with the counter centred between them and no rule
+ * above; from 768 the rule appears and the row becomes counter-left / arrows-right.
+ * Ordering the counter second and giving it `order` at the small size keeps the DOM
+ * in reading order (position, then controls) at both.
+ */
 .carousel__controls {
 	display: flex;
 	align-items: center;
 	justify-content: space-between;
 	gap: var(--space-m);
-	margin-block-start: var(--space-xl);
-	padding-block-start: var(--space-l);
-	border-block-start: 1px solid var(--color-border);
+	margin-block-start: var(--space-l);
+}
+
+.carousel__controls .carousel__counter {
+	order: 1;
+	margin-inline: auto;
+}
+
+.carousel__controls .carousel__buttons {
+	display: contents;
+}
+
+.carousel__buttons .carousel__prev {
+	order: 0;
+}
+
+.carousel__buttons .carousel__next {
+	order: 2;
+}
+
+@media (min-width: 48rem) {
+	.carousel__controls {
+		/* Comp: card bottom 3991 → rule 4032 → arrow top 4048, i.e. 40 above, 16 below. */
+		margin-block-start: var(--space-xl);
+		padding-block-start: var(--space-s);
+		border-block-start: 1px solid var(--color-border);
+	}
+
+	.carousel__controls .carousel__counter {
+		order: 0;
+		margin-inline: 0;
+	}
+
+	.carousel__controls .carousel__buttons {
+		display: flex;
+		order: 1;
+	}
 }
 
 .carousel__counter {
@@ -2180,9 +2221,13 @@ hr {
 	margin-block-end: var(--space-s);
 }
 
+/*
+ * 60px, not the 48 of --space-2xl: the comp's Our Journey columns are 610px each in
+ * the 1280 container, which leaves exactly 60 between them.
+ */
 .split {
 	display: grid;
-	gap: var(--space-2xl);
+	gap: 3.75rem;
 }
 
 /*
@@ -2205,11 +2250,24 @@ hr {
 	display: flex;
 }
 
+.split__media-picture {
+	display: block;
+	inline-size: 100%;
+}
+
+/*
+ * Natural height, no radius, no cover-crop: the artwork carries its own rounded
+ * corners and edge fade in its alpha channel, so any of those would clip it. The
+ * placeholder below still needs a fixed box, since it has no intrinsic ratio.
+ */
 .split__image {
 	inline-size: 100%;
+	block-size: auto;
+}
+
+.split__image--placeholder {
 	block-size: 20rem;
 	border-radius: var(--radius-card);
-	object-fit: cover;
 }
 
 .split__image--placeholder {
@@ -2230,7 +2288,7 @@ hr {
 		order: 2;
 	}
 
-	.split__image {
+	.split__image--placeholder {
 		block-size: 28rem;
 	}
 }
@@ -2245,7 +2303,7 @@ hr {
 	background-color: var(--color-bg);
 	border: 1px solid var(--color-border);
 	border-radius: var(--radius-card);
-	box-shadow: 0 0 0 6px var(--color-frame); /* Same framed treatment -- see .plain-card. */
+	box-shadow: 0 0 0 8px var(--color-frame); /* Same framed treatment as .plain-card, but its ring measures 8px here, not 6. */
 }
 
 /*
@@ -2447,64 +2505,126 @@ hr {
    21. Components — client card (Our Valued Clients)
    ========================================================================== */
 
+/*
+ * Client case-study card, measured on the 1440 About comp: border box 620x415 at
+ * x 81-700 and 740-1360, so a 40px column gap, 40px padding, a 12px radius and the
+ * page's framed treatment -- 1px #262626 border plus an 8px #191919 ring outside it,
+ * the same ring the Our Values panel carries.
+ *
+ * The three blocks are 30px apart, which is what makes the sum land exactly:
+ * 40 + 66 head + 30 + 51 meta + 30 + 157 quote + 40 + 2 borders = 415.
+ */
 .client-card {
-	padding: var(--space-l);
-	gap: var(--space-l);
+	--client-pad: var(--space-m);      /* 24 at 390 → 40 at 1440 */
+	--client-gap: var(--space-m);      /* 24 → 30 */
+	--client-quote-pad: 1.25rem;       /* 20 → 24 */
+
+	display: flex;
+	flex-direction: column;
+	gap: var(--client-gap);
+	padding: var(--client-pad);
+	border: 1px solid var(--color-border);
+	border-radius: 0.75rem;            /* 12px */
+	background-color: var(--color-bg);
+	box-shadow: 0 0 0 8px var(--color-frame);
 }
 
+/*
+ * Stacked at 390, where the comp gives the button its own full-width row under the
+ * name, and a centred row at 1024 up -- there the button spans y 3627-3673 against a
+ * 3618-3684 identity block, i.e. the two are centred on each other.
+ */
 .client-card__head {
 	display: flex;
-	align-items: flex-start;
-	justify-content: space-between;
-	gap: var(--space-m);
+	flex-direction: column;
+	align-items: stretch;
+	gap: var(--space-s);
+}
+
+@media (min-width: 64rem) {
+	.client-card {
+		--client-pad: var(--space-xl);     /* 40px */
+		--client-gap: 1.875rem;            /* 30px */
+		--client-quote-pad: var(--space-m);/* 24px */
+	}
+
+	.client-card__head {
+		flex-direction: row;
+		align-items: center;
+		justify-content: space-between;
+		gap: var(--space-m);
+	}
 }
 
 .client-card__since {
-	margin: 0 0 var(--space-3xs);
+	margin: 0;
 	color: var(--color-text-muted);
-	font-size: var(--step-body-sm);
+	font-size: var(--step-body);       /* 16px */
+	line-height: var(--leading-compact);
 }
 
 .client-card__name {
-	margin: 0;
-	font-size: var(--step-h4);
+	margin: var(--space-2xs) 0 0;
+	font-size: 1.5rem;                 /* 24px */
+	line-height: 1.4;
 }
 
+/*
+ * Two equal columns split by a single hairline. The comp puts that rule at x=390.5
+ * of a 121-660 content box -- dead centre -- and runs it the full height of the row,
+ * so it is a border on the second column rather than a separate element.
+ */
 .client-card__meta {
 	display: grid;
 	grid-template-columns: repeat(2, minmax(0, 1fr));
-	gap: var(--space-m);
+}
+
+.client-card__meta-item + .client-card__meta-item {
+	padding-inline-start: var(--space-m);
+	border-inline-start: 1px solid var(--color-border);
 }
 
 .client-card__meta-label {
 	display: flex;
 	align-items: center;
-	gap: var(--space-3xs);
+	gap: var(--space-2xs);
 	color: var(--color-text-muted);
-	font-size: var(--step-body-sm);
+	font-size: var(--step-body-sm);    /* 14px */
+	line-height: var(--leading-compact);
 }
 
 .client-card__meta-value {
 	display: block;
-	margin-block-start: var(--space-3xs);
-	font-weight: var(--weight-medium);
+	margin-block-start: var(--space-2xs);
+	font-size: var(--step-body);       /* 16px */
+	line-height: var(--leading-compact);
 }
 
+/*
+ * Same 1px border and 12px radius as the card, inset by the card's 40px padding.
+ *
+ * It grows to absorb whatever height the row's tallest card sets: on the comp both
+ * quote boxes run 3795-3951 even though GreenTech's quote is two lines to ABC's
+ * three, so the box stretches and the text stays top-aligned inside it.
+ */
 .client-card__quote-box {
-	padding: var(--space-m);
-	background-color: var(--color-bg);
-	border-radius: var(--radius-input);
+	flex: 1 1 auto;
+	padding: var(--client-quote-pad);
+	border: 1px solid var(--color-border);
+	border-radius: 0.75rem;
 }
 
 .client-card__quote-label {
-	margin: 0 0 var(--space-2xs);
+	margin: 0 0 var(--space-xs);
 	color: var(--color-text-muted);
-	font-size: var(--step-body-sm);
+	font-size: var(--step-body);
+	line-height: var(--leading-compact);
 }
 
 .client-card__quote {
 	margin: 0;
-	line-height: var(--leading-body);
+	font-size: var(--step-body);
+	line-height: var(--leading-compact);
 }
 
 /* Two-per-page variant for carousels that don't use the 3-up default. */
@@ -2512,6 +2632,16 @@ hr {
 	.carousel__track--cols-2 {
 		grid-auto-columns: calc(50% - (var(--grid-gap) / 2));
 	}
+}
+
+/*
+ * Our Valued Clients runs a wider gutter than the 32px default -- the comp's two card
+ * boxes sit at x 81-700 and 740-1360, so 40 between them. Set as a local --grid-gap so
+ * the column-width calc above picks it up too rather than needing its own override.
+ */
+.carousel--gap-40 .carousel__track {
+	--grid-gap: 2.5rem;
+	gap: var(--grid-gap);
 }
 
 /* ==========================================================================

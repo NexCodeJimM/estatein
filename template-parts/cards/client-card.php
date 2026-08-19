@@ -28,9 +28,9 @@ if ( empty( $args['name'] ) ) {
 	return;
 }
 ?>
-<article class="card client-card">
+<article class="client-card">
 	<div class="client-card__head">
-		<div>
+		<div class="client-card__identity">
 			<?php if ( ! empty( $args['since'] ) ) : ?>
 				<p class="client-card__since">
 					<?php
@@ -52,7 +52,6 @@ if ( empty( $args['name'] ) ) {
 					'label'   => __( 'Visit Website', 'estatein' ),
 					'url'     => $args['url'],
 					'variant' => 'secondary',
-					'size'    => 'sm',
 					'attrs'   => array(
 						'rel'    => 'noopener noreferrer',
 						'target' => '_blank',
@@ -67,7 +66,7 @@ if ( empty( $args['name'] ) ) {
 		<?php if ( ! empty( $args['domain'] ) ) : ?>
 			<div class="client-card__meta-item">
 				<span class="client-card__meta-label">
-					<?php estatein_icon( 'building', array( 'size' => 16 ) ); ?>
+					<?php estatein_icon( 'grid', array( 'size' => 16 ) ); ?>
 					<?php esc_html_e( 'Domain', 'estatein' ); ?>
 				</span>
 				<span class="client-card__meta-value"><?php echo esc_html( $args['domain'] ); ?></span>
@@ -77,7 +76,7 @@ if ( empty( $args['name'] ) ) {
 		<?php if ( ! empty( $args['category'] ) ) : ?>
 			<div class="client-card__meta-item">
 				<span class="client-card__meta-label">
-					<?php estatein_icon( 'chart', array( 'size' => 16 ) ); ?>
+					<?php estatein_icon( 'bolt', array( 'size' => 16 ) ); ?>
 					<?php esc_html_e( 'Category', 'estatein' ); ?>
 				</span>
 				<span class="client-card__meta-value"><?php echo esc_html( $args['category'] ); ?></span>
@@ -87,8 +86,17 @@ if ( empty( $args['name'] ) ) {
 
 	<?php if ( ! empty( $args['quote'] ) ) : ?>
 		<div class="client-card__quote-box">
+			<?php
+			/*
+			 * The emoji is part of the design's label, not decoration bolted on, so it
+			 * stays inside the translated string the way "Say Hello 👋" does on the
+			 * team card. It is wrapped for screen readers because "hugging face" read
+			 * aloud after the label is noise, not information.
+			 */
+			?>
 			<p class="client-card__quote-label">
 				<?php esc_html_e( 'What They Said', 'estatein' ); ?>
+				<span aria-hidden="true">&#x1F917;</span>
 			</p>
 			<p class="client-card__quote"><?php echo esc_html( $args['quote'] ); ?></p>
 		</div>

@@ -9,8 +9,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 	exit;
 }
 
-$estatein_hero_image = get_theme_mod( 'estatein_hero_image', '' );
-$estatein_stats       = array(
+$estatein_stats = array(
 	array( 'number' => '200+', 'label' => __( 'Happy Customers', 'estatein' ) ),
 	array( 'number' => '10k+', 'label' => __( 'Properties For Clients', 'estatein' ) ),
 	array( 'number' => '16+', 'label' => __( 'Years of Experience', 'estatein' ) ),
@@ -44,13 +43,28 @@ $estatein_stats       = array(
 		</div>
 
 		<div class="split__media">
-			<?php if ( $estatein_hero_image ) : ?>
-				<img class="split__image" src="<?php echo esc_url( $estatein_hero_image ); ?>" alt="" loading="lazy" decoding="async">
-			<?php else : ?>
-				<div class="split__image split__image--placeholder" aria-hidden="true">
-					<?php estatein_icon( 'building', array( 'size' => 64 ) ); ?>
-				</div>
-			<?php endif; ?>
+			<?php
+			/*
+			 * The client's own artwork, and its own asset rather than the Home hero's:
+			 * this section previously reused the estatein_hero_image Customizer setting,
+			 * which put the Home building shot on both pages.
+			 *
+			 * The rounded corners and the fade to the page colour are baked into the
+			 * file's alpha channel, so it is placed at its natural size with no CSS
+			 * radius and no cover-crop -- either would cut the corners the artwork
+			 * already draws. AVIF with a PNG fallback for Safari below 16.4.
+			 */
+			?>
+			<picture class="split__media-picture">
+				<source srcset="<?php echo esc_url( ESTATEIN_URI . 'assets/images/our-journey.avif' ); ?>" type="image/avif">
+				<img
+					class="split__image"
+					src="<?php echo esc_url( ESTATEIN_URI . 'assets/images/our-journey.png' ); ?>"
+					width="755" height="546"
+					alt="<?php esc_attr_e( 'A scale model of a modern house held in an open hand', 'estatein' ); ?>"
+					loading="eager" fetchpriority="high" decoding="async"
+				>
+			</picture>
 		</div>
 	</div>
 </section>

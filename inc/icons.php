@@ -96,6 +96,19 @@ function estatein_icon_registry() {
 			'path' => '<path fill="currentColor" d="M21 5.9a7 7 0 0 1-2 .56 3.5 3.5 0 0 0 1.53-1.93 7 7 0 0 1-2.22.85 3.49 3.49 0 0 0-5.95 3.18A9.9 9.9 0 0 1 5.2 4.92a3.49 3.49 0 0 0 1.08 4.66 3.5 3.5 0 0 1-1.58-.44v.05a3.49 3.49 0 0 0 2.8 3.42 3.5 3.5 0 0 1-1.58.06 3.49 3.49 0 0 0 3.26 2.42A7 7 0 0 1 3 16.53a9.87 9.87 0 0 0 5.35 1.57c6.42 0 9.93-5.32 9.93-9.93v-.45A7.1 7.1 0 0 0 21 5.9Z"/>',
 		),
 
+		/*
+		 * The client card's two meta icons, traced off the About comp: a 2x2 grid of
+		 * rounded squares for Domain, and an outlined lightning bolt for Category.
+		 * (An earlier pass reused 'building' and 'chart', which are different glyphs.)
+		 */
+		'grid' => array(
+			'path' => '<path fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round" d="M4 5.2A1.2 1.2 0 0 1 5.2 4h3.6A1.2 1.2 0 0 1 10 5.2v3.6A1.2 1.2 0 0 1 8.8 10H5.2A1.2 1.2 0 0 1 4 8.8ZM14 5.2A1.2 1.2 0 0 1 15.2 4h3.6A1.2 1.2 0 0 1 20 5.2v3.6A1.2 1.2 0 0 1 18.8 10h-3.6A1.2 1.2 0 0 1 14 8.8ZM4 15.2A1.2 1.2 0 0 1 5.2 14h3.6A1.2 1.2 0 0 1 10 15.2v3.6A1.2 1.2 0 0 1 8.8 20H5.2A1.2 1.2 0 0 1 4 18.8ZM14 15.2A1.2 1.2 0 0 1 15.2 14h3.6a1.2 1.2 0 0 1 1.2 1.2v3.6a1.2 1.2 0 0 1-1.2 1.2h-3.6a1.2 1.2 0 0 1-1.2-1.2Z"/>',
+		),
+
+		'bolt' => array(
+			'path' => '<path fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round" d="M14.6 3 4.8 13.4h6.1L9.4 21l9.8-10.4h-6.1Z"/>',
+		),
+
 		'star' => array(
 			'path' => '<path fill="currentColor" d="m12 2 2.9 6.6 7.1.7-5.4 4.8 1.6 7-6.2-3.7-6.2 3.7 1.6-7-5.4-4.8 7.1-.7Z"/>',
 		),

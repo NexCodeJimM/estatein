@@ -390,15 +390,17 @@ function estatein_carousel_open( $args = array() ) {
 		array(
 			'id'      => 'carousel-' . wp_unique_id(),
 			'columns' => 3,
+			'class'   => '',
 		)
 	);
 
 	$modifier = ( 2 === (int) $args['columns'] ) ? ' carousel__track--cols-2' : '';
 
 	printf(
-		'<div class="carousel" data-carousel id="%1$s"><div class="carousel__track%2$s" data-carousel-track>',
+		'<div class="carousel%3$s" data-carousel id="%1$s"><div class="carousel__track%2$s" data-carousel-track>',
 		esc_attr( $args['id'] ),
-		esc_attr( $modifier )
+		esc_attr( $modifier ),
+		$args['class'] ? ' ' . esc_attr( $args['class'] ) : ''
 	);
 }
 
@@ -428,7 +430,18 @@ function estatein_carousel_close( $args = array() ) {
 	?>
 		</div><!-- .carousel__track -->
 
-		<?php if ( $total > (int) $args['per_page'] ) : ?>
+		<?php
+		/*
+		 * Gate on "more than one card", not on per_page. per_page is the DESKTOP
+		 * column count, but the track shows a single card at 390 -- gating on it hid
+		 * the controls at every breakpoint whenever a carousel had exactly as many
+		 * cards as desktop columns, which is why Our Valued Clients lost the arrows
+		 * the About mobile comp shows. The buttons disable themselves from the real
+		 * scroll position, so rendering them when they happen not to be needed at one
+		 * breakpoint costs nothing.
+		 */
+		?>
+		<?php if ( $total > 1 ) : ?>
 			<div class="carousel__controls">
 				<span class="carousel__counter">
 					<?php
