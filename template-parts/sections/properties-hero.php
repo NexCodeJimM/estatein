@@ -2,12 +2,11 @@
 /**
  * Properties archive — hero + search/filter bar.
  *
- * The search form is real and functional (submits ?s= plus taxonomy query args to this
- * same archive URL, no JS required). Pricing Range / Property Size / Build Year are
- * shown per the design but not yet wired to the query -- flagged as a Phase 6 "working
- * filters" candidate rather than half-built here. Location and Property Type select
- * options are read from the live taxonomies rather than hardcoded, since they must
- * always match whatever terms actually exist.
+ * The search form is real and functional (submits ?s= plus filter query args to this
+ * same archive URL, no JS required). Location and Property Type options are read from
+ * the live taxonomies; Pricing Range and Property Size from fixed range tables that
+ * filter on ACF's numeric meta (see estatein_property_archive_query). Build Year is
+ * the one filter still without data behind it, so it stays disabled.
  *
  * @package Estatein
  */
@@ -22,6 +21,22 @@ $estatein_search_value = isset( $_GET['s'] ) ? sanitize_text_field( wp_unslash( 
 $estatein_location_value = isset( $_GET['property_location'] ) ? sanitize_title( wp_unslash( $_GET['property_location'] ) ) : '';
 // phpcs:ignore WordPress.Security.NonceVerification.Recommended -- Read-only GET filter, nothing is written.
 $estatein_type_value = isset( $_GET['property_type'] ) ? sanitize_title( wp_unslash( $_GET['property_type'] ) ) : '';
+// phpcs:ignore WordPress.Security.NonceVerification.Recommended -- Read-only GET filter, nothing is written.
+$estatein_price_value = isset( $_GET['price_range'] ) ? sanitize_key( wp_unslash( $_GET['price_range'] ) ) : '';
+// phpcs:ignore WordPress.Security.NonceVerification.Recommended -- Read-only GET filter, nothing is written.
+$estatein_size_value = isset( $_GET['property_size'] ) ? sanitize_key( wp_unslash( $_GET['property_size'] ) ) : '';
+
+/*
+ * Range selects share the term selects' markup: each option is an object with ->slug
+ * and ->name, which is all the loop below reads.
+ */
+$estatein_range_options = static function ( $which ) {
+	$options = array();
+	foreach ( estatein_get_filter_ranges( $which ) as $slug => $range ) {
+		$options[] = (object) array( 'slug' => $slug, 'name' => $range[0] );
+	}
+	return $options;
+};
 
 $estatein_locations = get_terms( array( 'taxonomy' => 'property_location', 'hide_empty' => false ) );
 $estatein_types      = get_terms( array( 'taxonomy' => 'property_type', 'hide_empty' => false ) );
@@ -87,16 +102,20 @@ $estatein_archive_url = get_post_type_archive_link( 'property' );
 				'selected' => $estatein_type_value,
 			),
 			array(
-				'id'    => 'filter-price',
-				'name'  => 'price_range',
-				'label' => __( 'Pricing Range', 'estatein' ),
-				'icon'  => 'money',
+				'id'       => 'filter-price',
+				'name'     => 'price_range',
+				'label'    => __( 'Pricing Range', 'estatein' ),
+				'icon'     => 'money',
+				'terms'    => $estatein_range_options( 'price' ),
+				'selected' => $estatein_price_value,
 			),
 			array(
-				'id'    => 'filter-size',
-				'name'  => 'property_size',
-				'label' => __( 'Property Size', 'estatein' ),
-				'icon'  => 'cube',
+				'id'       => 'filter-size',
+				'name'     => 'property_size',
+				'label'    => __( 'Property Size', 'estatein' ),
+				'icon'     => 'cube',
+				'terms'    => $estatein_range_options( 'size' ),
+				'selected' => $estatein_size_value,
 			),
 			array(
 				'id'    => 'filter-year',

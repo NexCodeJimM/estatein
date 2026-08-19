@@ -2262,9 +2262,18 @@ hr {
 	 * row from the hero's top to its bottom, with no antialiased inset at either
 	 * corner.
 	 */
+	/*
+	 * Pinned to the media block's box rather than sized by percentage: inside a
+	 * <picture> the img's 100% height has nothing definite to resolve against in some
+	 * engines and the image stopped ~100px short of the hero's bottom. inset:0 against
+	 * the positioned .hero__media is unambiguous everywhere.
+	 */
 	.hero__image {
+		position: absolute;
+		inset: 0;
+		inline-size: 100%;
 		block-size: 100%;
-		min-block-size: 32rem;
+		aspect-ratio: auto;
 		border-radius: 0;
 	}
 

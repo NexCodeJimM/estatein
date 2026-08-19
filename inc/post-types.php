@@ -301,6 +301,59 @@ function estatein_register_faq_cpt() {
 add_action( 'init', 'estatein_register_faq_cpt' );
 
 /**
+ * The Pricing Range and Property Size filter options: slug => [label, min, max].
+ *
+ * Ranges rather than free numbers so the URL stays readable (?price_range=600k-1m)
+ * and so a tampered value simply matches nothing. Min/max are inclusive; null is
+ * open-ended. Build Year stays a label-only select because no field records it yet.
+ *
+ * @param string $which 'price' or 'size'.
+ * @return array<string, array{0:string,1:int|null,2:int|null}>
+ */
+function estatein_get_filter_ranges( $which ) {
+	if ( 'size' === $which ) {
+		return array(
+			'under-1500' => array( __( 'Under 1,500 sq ft', 'estatein' ), null, 1499 ),
+			'1500-2500'  => array( __( '1,500 – 2,500 sq ft', 'estatein' ), 1500, 2500 ),
+			'2500-4000'  => array( __( '2,500 – 4,000 sq ft', 'estatein' ), 2501, 4000 ),
+			'over-4000'  => array( __( 'Over 4,000 sq ft', 'estatein' ), 4001, null ),
+		);
+	}
+
+	return array(
+		'under-300k' => array( __( 'Under $300,000', 'estatein' ), null, 299999 ),
+		'300k-600k'  => array( __( '$300,000 – $600,000', 'estatein' ), 300000, 600000 ),
+		'600k-1m'    => array( __( '$600,000 – $1,000,000', 'estatein' ), 600001, 1000000 ),
+		'over-1m'    => array( __( 'Over $1,000,000', 'estatein' ), 1000001, null ),
+	);
+}
+
+/**
+ * Turn a chosen range into a meta_query clause, or nothing if the slug is unknown.
+ *
+ * @param string $which 'price' or 'size'.
+ * @param string $slug  Submitted range slug.
+ * @return array|null
+ */
+function estatein_filter_range_clause( $which, $slug ) {
+	$ranges = estatein_get_filter_ranges( $which );
+	if ( ! isset( $ranges[ $slug ] ) ) {
+		return null;
+	}
+
+	list( , $min, $max ) = $ranges[ $slug ];
+	$key = 'price' === $which ? 'price' : 'floor_area_sqft';
+
+	if ( null !== $min && null !== $max ) {
+		return array( 'key' => $key, 'value' => array( $min, $max ), 'type' => 'NUMERIC', 'compare' => 'BETWEEN' );
+	}
+	if ( null !== $min ) {
+		return array( 'key' => $key, 'value' => $min, 'type' => 'NUMERIC', 'compare' => '>=' );
+	}
+	return array( 'key' => $key, 'value' => $max, 'type' => 'NUMERIC', 'compare' => '<=' );
+}
+
+/**
  * Query tweaks for the property archive.
  *
  * The archive is a carousel, not a paginated grid: the Properties comp shows the
@@ -356,8 +409,53 @@ function estatein_property_archive_query( $query ) {
 	if ( $tax_query ) {
 		$query->set( 'tax_query', $tax_query );
 	}
+
+	/*
+	 * Pricing Range / Property Size: ACF stores both as plain post meta, so a NUMERIC
+	 * meta_query on the field key is all that is needed -- no ACF dependency here.
+	 */
+	$meta_query = array();
+	foreach ( array( 'price_range' => 'price', 'property_size' => 'size' ) as $param => $which ) {
+		// phpcs:ignore WordPress.Security.NonceVerification.Recommended -- Read-only GET filter, nothing is written.
+		if ( empty( $_GET[ $param ] ) ) {
+			continue;
+		}
+		// phpcs:ignore WordPress.Security.NonceVerification.Recommended -- Sanitized here.
+		$clause = estatein_filter_range_clause( $which, sanitize_key( wp_unslash( $_GET[ $param ] ) ) );
+		if ( $clause ) {
+			$meta_query[] = $clause;
+		}
+	}
+
+	if ( $meta_query ) {
+		$meta_query['relation'] = 'AND';
+		$query->set( 'meta_query', $meta_query );
+	}
 }
 add_action( 'pre_get_posts', 'estatein_property_archive_query' );
+
+/**
+ * Keep a searched/filtered property archive on the archive template.
+ *
+ * The search bar always posts `s`, and any `s` in the URL flips is_search() on, which
+ * makes the template hierarchy reach for search.php -- the blog's results page -- for
+ * what is still the property archive with a filter applied. So the listings, the
+ * carousel and the enquiry form all vanished the moment anyone used the search bar.
+ * Route those requests back to archive-property.php.
+ *
+ * @param string $template Template the hierarchy chose.
+ * @return string
+ */
+function estatein_property_search_template( $template ) {
+	if ( is_search() && is_post_type_archive( 'property' ) ) {
+		$archive = locate_template( 'archive-property.php' );
+		if ( $archive ) {
+			return $archive;
+		}
+	}
+	return $template;
+}
+add_filter( 'template_include', 'estatein_property_search_template' );
 
 /**
  * Keep the document title correct when the property search bar is submitted with

@@ -77,7 +77,7 @@ $estatein_bathrooms  = function_exists( 'get_field' ) ? get_field( 'bathrooms', 
 			<div class="property-card__specs">
 				<?php if ( '' !== $estatein_bedrooms && null !== $estatein_bedrooms ) : ?>
 					<span class="pill property-card__spec">
-						<?php estatein_icon( 'bed', array( 'size' => 18 ) ); ?>
+						<?php estatein_icon( 'bed', array( 'size' => 18, 'use' => true ) ); ?>
 						<?php
 						printf(
 							/* translators: %s: number of bedrooms. */
@@ -90,7 +90,7 @@ $estatein_bathrooms  = function_exists( 'get_field' ) ? get_field( 'bathrooms', 
 
 				<?php if ( '' !== $estatein_bathrooms && null !== $estatein_bathrooms ) : ?>
 					<span class="pill property-card__spec">
-						<?php estatein_icon( 'bath', array( 'size' => 18 ) ); ?>
+						<?php estatein_icon( 'bath', array( 'size' => 18, 'use' => true ) ); ?>
 						<?php
 						printf(
 							/* translators: %s: number of bathrooms. */
@@ -103,7 +103,7 @@ $estatein_bathrooms  = function_exists( 'get_field' ) ? get_field( 'bathrooms', 
 
 				<?php if ( $estatein_type ) : ?>
 					<span class="pill property-card__spec">
-						<?php estatein_icon( 'building', array( 'size' => 18 ) ); ?>
+						<?php estatein_icon( 'building', array( 'size' => 18, 'use' => true ) ); ?>
 						<?php echo esc_html( $estatein_type ); ?>
 					</span>
 				<?php endif; ?>

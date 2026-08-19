@@ -250,8 +250,20 @@ function estatein_get_icon( $name, $args = array() ) {
 		array(
 			'size'  => 24,
 			'class' => '',
+			'use'   => false,
 		)
 	);
+
+	/*
+	 * `use` => true emits a <use> reference instead of the paths and queues the symbol
+	 * for the sprite printed in the footer (estatein_print_icon_sprite). For an icon
+	 * that appears once it is pointless; for the bed/bath/type glyphs repeated on all
+	 * sixty property cards it takes ~30KB of duplicated path data out of the HTML.
+	 * Symbols use currentColor, so they colour exactly as the inline version does.
+	 */
+	if ( $args['use'] ) {
+		estatein_queue_sprite_icon( $name );
+	}
 
 	$icon    = $icons[ $name ];
 	$viewbox = isset( $icon['viewbox'] ) ? $icon['viewbox'] : '0 0 24 24';
@@ -278,15 +290,63 @@ function estatein_get_icon( $name, $args = array() ) {
 	 * than escaped -- wp_kses would strip legitimate SVG attributes. Every dynamic
 	 * value around it is escaped.
 	 */
+	$body = $args['use']
+		? '<use href="#estatein-icon-' . esc_attr( $name ) . '"/>'
+		: $icon['path'];
+
 	return sprintf(
 		'<svg class="%1$s" width="%2$s" height="%3$s" viewBox="%4$s" xmlns="http://www.w3.org/2000/svg" aria-hidden="true" focusable="false">%5$s</svg>',
 		esc_attr( $classes ),
 		esc_attr( $width ),
 		esc_attr( $height ),
 		esc_attr( $viewbox ),
-		$icon['path']
+		$body
 	);
 }
+
+/**
+ * Remember that an icon was referenced via <use>, so the sprite includes its symbol.
+ *
+ * @param string|null $name Icon name to queue; null just returns the queue.
+ * @return string[]
+ */
+function estatein_queue_sprite_icon( $name = null ) {
+	static $queue = array();
+
+	if ( null !== $name && ! in_array( $name, $queue, true ) ) {
+		$queue[] = $name;
+	}
+
+	return $queue;
+}
+
+/**
+ * Print the hidden symbol sprite for every icon referenced with `use` => true.
+ *
+ * Runs late in wp_footer so every template part has already registered what it needs;
+ * prints nothing on pages that referenced nothing. `display:none` rather than
+ * `hidden` because some engines skip <use> targets inside a hidden attribute ancestor.
+ */
+function estatein_print_icon_sprite() {
+	$names = estatein_queue_sprite_icon();
+
+	if ( ! $names ) {
+		return;
+	}
+
+	$icons = estatein_icon_registry();
+
+	echo '<svg xmlns="http://www.w3.org/2000/svg" style="display:none" aria-hidden="true" focusable="false">';
+	foreach ( $names as $name ) {
+		if ( ! isset( $icons[ $name ] ) ) {
+			continue;
+		}
+		$viewbox = isset( $icons[ $name ]['viewbox'] ) ? $icons[ $name ]['viewbox'] : '0 0 24 24';
+		printf( '<symbol id="estatein-icon-%1$s" viewBox="%2$s">%3$s</symbol>', esc_attr( $name ), esc_attr( $viewbox ), $icons[ $name ]['path'] ); // phpcs:ignore WordPress.Security.EscapingOutput.OutputNotEscaped -- Theme-authored path markup; see estatein_get_icon().
+	}
+	echo '</svg>' . "\n";
+}
+add_action( 'wp_footer', 'estatein_print_icon_sprite', 100 );
 
 /**
  * Echo an inline SVG icon.
