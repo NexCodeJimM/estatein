@@ -2237,55 +2237,101 @@ hr {
    20. Components — step card (Navigating the Estatein Experience)
    ========================================================================== */
 
+/*
+ * This grid is deliberately tighter than the site default. Measuring the three card
+ * boxes on the 1440 comp puts their borders at x 81–493, 514–926 and 947–1359, i.e. a
+ * 20px column gap, where every other 3-up on the same page (Our Achievements, borders
+ * at 81–486 / 517–923 / 954–1359) sits on the standard 32px. Rows are 40px apart at
+ * 1440 and 30px at 390 — the same ramp as the cards' own padding, so both read from
+ * --step-rhythm rather than repeating the clamp.
+ *
+ * The three clamps interpolate between the two comps we actually have (390 and 1440)
+ * the same way the global type scale does, so nothing jumps at a breakpoint.
+ */
+.step-grid {
+	--step-rhythm: clamp(1.875rem, 1.643rem + 0.95vw, 2.5rem);   /* 30 → 40 */
+	--step-text: clamp(0.875rem, 0.829rem + 0.19vw, 1rem);       /* 14 → 16 */
+	--step-title: clamp(1.125rem, 1.079rem + 0.19vw, 1.25rem);   /* 18 → 20 */
+
+	row-gap: var(--step-rhythm);
+}
+
+/* Only meaningful once the grid is multi-column; below 768 it is a single column. */
+@media (min-width: 48rem) {
+	.step-grid {
+		column-gap: 1.25rem;   /* 20px */
+	}
+}
+
 .step-card {
 	display: flex;
 	flex-direction: column;
 }
 
 /*
- * The "Step 01" label sits above the card in its own band with a single 1px accent
- * rule down the leading edge and nothing else -- no top hairline, no background.
- * Checked directly: scanning the comp across the label row finds only #141414, and
- * scanning down its leading edge finds #703BF7 running exactly 52px. (An earlier
- * draft added a top border that the design does not have.)
+ * The "Step 01" label sits above the card in its own band — 52px tall in both the 390
+ * and the 1440 comp, so it is fixed, not fluid — carrying a single 1px accent rule down
+ * its leading edge and nothing else: no top hairline, no background. Checked directly:
+ * scanning the comp across the label row finds only #141414. (An earlier draft added a
+ * top border the design does not have.)
  */
 .step-card__label {
-	padding: var(--space-s) var(--space-m);
-	border-inline-start: 1px solid var(--color-accent);
-	min-block-size: 3.25rem;   /* 52px, matching the comp */
 	display: flex;
 	align-items: center;
+	min-block-size: 3.25rem;                /* 52px */
+	padding-inline-start: var(--space-s);   /* 16px, measured on both comps */
+	border-inline-start: 1px solid var(--color-accent);
 	color: var(--color-text);
-	font-size: var(--step-body-sm);
+	font-size: var(--step-body);            /* 16px at both comps */
 }
 
 /*
- * Purple glow bleeding in from the card's top-left corner. Measured on the comp by
- * stepping diagonally in from the corner: strongly tinted at +5px, faint by +30px and
- * gone by ~+45px, which puts the gradient's reach at roughly 90px.
+ * The card's BORDER is itself a radial gradient anchored at the top-left corner, which
+ * is what lets the label's accent rule flow straight on into it: full #703BF7 at the
+ * corner, falling linearly to the ordinary #262626 border colour by 152px along BOTH
+ * the top and the left edge. One circular ramp, in other words — not a flat border with
+ * a separate highlight painted over it.
+ *
+ * That continuity is also why the top-left corner is square while the other three are
+ * rounded: the comp still shows full accent at the exact corner pixel, which a radius
+ * would have cut away. The other three step 6, 4, 3, 2, 1, 0px inward over five rows,
+ * which is an 8px radius (--radius-button).
+ *
+ * Painted with the two-background-clip technique — the fill clipped to padding-box and
+ * the gradient clipped to border-box, showing through a transparent border — because
+ * border-image cannot be used here without losing those corner radii.
+ *
+ * A softer glow sits inside the card over the same corner: 22% accent at the corner,
+ * gone by 64px measured diagonally in.
+ *
+ * Cross-check on the whole model: 40 padding + 28 title + 16 gap + 4 × 24 body + 40
+ * padding + 2 borders = 222px, which is exactly the card height on the 1440 comp; the
+ * same sum at the mobile end gives 185px, exactly the 390 comp.
  */
 .step-card__body {
-	position: relative;
+	display: flex;
+	flex-direction: column;
 	flex: 1 1 auto;
-	padding: var(--space-l);
-	background-color: var(--color-bg);
-	background-image: radial-gradient(
-		circle 90px at 0 0,
-		rgba(112, 59, 247, 0.30),
-		transparent 100%
-	);
+	padding: var(--step-rhythm);
+	border: 1px solid transparent;
+	border-radius: 0 var(--radius-button) var(--radius-button) var(--radius-button);
+	background:
+		radial-gradient(circle 64px at 0 0, rgba(112, 59, 247, 0.22), transparent 100%) padding-box,
+		linear-gradient(var(--color-bg), var(--color-bg)) padding-box,
+		radial-gradient(circle 152px at 0 0, var(--color-accent), var(--color-border)) border-box;
 }
 
 .step-card__title {
-	margin: 0 0 var(--space-s);
-	font-size: var(--step-h4);
+	margin: 0 0 var(--step-text);   /* 14 → 16, tracking the body copy */
+	font-size: var(--step-title);
+	line-height: 1.4;
 }
 
 .step-card__text {
 	margin: 0;
 	color: var(--color-text-muted);
-	font-size: var(--step-body-sm);
-	line-height: var(--leading-body);
+	font-size: var(--step-text);
+	line-height: var(--leading-compact);   /* 1.5 — 24px on 16px copy at 1440 */
 }
 
 /* ==========================================================================

@@ -50,7 +50,7 @@ $estatein_steps = array(
 		);
 		?>
 
-		<div class="grid grid--3">
+		<div class="grid grid--3 step-grid">
 			<?php foreach ( $estatein_steps as $estatein_index => $estatein_step ) : ?>
 				<div class="step-card">
 					<span class="step-card__label">
@@ -62,7 +62,7 @@ $estatein_steps = array(
 						);
 						?>
 					</span>
-					<div class="card step-card__body">
+					<div class="step-card__body">
 						<h3 class="step-card__title"><?php echo esc_html( $estatein_step['title'] ); ?></h3>
 						<p class="step-card__text"><?php echo esc_html( $estatein_step['text'] ); ?></p>
 					</div>
