@@ -2054,10 +2054,15 @@ hr {
 	gap: var(--space-2xl);
 }
 
+/*
+ * 64ch, not 46ch: the comp's Our Journey lead runs the full width of its column
+ * (four lines to "...trust of countless clients."), where the narrower measure was
+ * squeezing it into five short lines unlike the design.
+ */
 .split__lead {
 	margin: var(--space-m) 0 0;
 	color: var(--color-text-muted);
-	max-inline-size: 46ch;
+	max-inline-size: 64ch;
 }
 
 .split__stats {
@@ -2104,66 +2109,75 @@ hr {
 .value-grid {
 	display: grid;
 	grid-template-columns: repeat(1, minmax(0, 1fr));
-	gap: var(--space-l);
+	gap: 0;
 	padding: var(--space-l);
-	background-color: var(--color-surface);
+	background-color: var(--color-bg);
 	border: 1px solid var(--color-border);
 	border-radius: var(--radius-card);
 }
 
+/*
+ * Icon and title share the first row, with the description spanning both columns
+ * beneath -- the comp aligns the description with the icon's left edge rather than
+ * indenting it under the title.
+ */
 .value-grid__item {
-	display: flex;
-	gap: var(--space-s);
-	padding-block-end: var(--space-l);
-	border-block-end: 1px solid var(--color-border);
-}
-
-.value-grid__item:last-child,
-.value-grid__item:nth-last-child(2):nth-child(odd) {
-	border-block-end: 0;
-	padding-block-end: 0;
+	display: grid;
+	grid-template-columns: auto 1fr;
+	align-items: center;
+	gap: var(--space-2xs) var(--space-s);
+	padding: var(--space-l);
 }
 
 .value-grid__icon {
-	flex: 0 0 auto;
+	grid-row: 1;
 	display: inline-flex;
 	align-items: center;
 	justify-content: center;
-	inline-size: 2.75rem;
-	block-size: 2.75rem;
+	inline-size: 3rem;
+	block-size: 3rem;
 	border-radius: var(--radius-pill);
 	background-color: var(--color-bg);
-	color: var(--color-accent-tint);
-	border: 1px solid var(--color-border);
+	color: var(--color-accent);
+	border: 1px solid var(--color-accent);
 }
 
 .value-grid__title {
-	margin: 0 0 var(--space-3xs);
+	grid-row: 1;
+	margin: 0;
 	font-size: var(--step-body-lg);
+	font-weight: var(--weight-semibold);
 }
 
 .value-grid__text {
+	grid-column: 1 / -1;
 	margin: 0;
 	color: var(--color-text-muted);
 	font-size: var(--step-body-sm);
+	line-height: var(--leading-body);
 }
 
+/*
+ * Hairlines between the quadrants, drawn on the inner edges only so the grid reads as
+ * a divided block rather than four separate boxes.
+ */
 @media (min-width: 40rem) {
 	.value-grid {
 		grid-template-columns: repeat(2, minmax(0, 1fr));
 	}
 
-	.value-grid__item {
-		padding-block-end: 0;
-		border-block-end: 0;
-		padding-block-start: var(--space-l);
-		border-block-start: 1px solid var(--color-border);
+	.value-grid__item:nth-child(odd) {
+		border-inline-end: 1px solid var(--color-border);
 	}
 
-	.value-grid__item:nth-child(1),
-	.value-grid__item:nth-child(2) {
-		padding-block-start: 0;
-		border-block-start: 0;
+	.value-grid__item:nth-child(-n + 2) {
+		border-block-end: 1px solid var(--color-border);
+	}
+}
+
+@media (max-width: 39.999rem) {
+	.value-grid__item:not(:last-child) {
+		border-block-end: 1px solid var(--color-border);
 	}
 }
 
@@ -2489,34 +2503,72 @@ hr {
 	color: var(--color-text-muted);
 }
 
+/*
+ * Two side-by-side fields, each laid out as [icon] [input] [radio] inside a single
+ * bordered control -- matching the comp, where the radio sits at the trailing edge of
+ * its own field rather than in front of it.
+ *
+ * Selectors are scoped under .form-field because the generic `.form-field label`
+ * rule above sets display:block and, at (0,1,1), outranks a bare `.radio-pair__option`
+ * class at (0,1,0) -- which was silently collapsing this row into a vertical stack.
+ */
 .radio-pair {
-	display: flex;
-	flex-direction: column;
+	display: grid;
+	grid-template-columns: 1fr;
 	gap: var(--space-s);
 }
 
-.radio-pair__option {
+.form-field .radio-pair__option {
 	display: flex;
 	align-items: center;
 	gap: var(--space-2xs);
 	margin: 0;
-	font-weight: var(--weight-regular);
-}
-
-.radio-pair__option input[type="radio"] {
-	flex: 0 0 auto;
-	accent-color: var(--color-accent);
-}
-
-.radio-pair__option input[type="tel"],
-.radio-pair__option input[type="email"] {
-	flex: 1 1 auto;
-	min-inline-size: 0;
-	padding: var(--space-xs) var(--space-m);
+	padding: var(--space-2xs) var(--space-m);
 	background-color: var(--color-bg);
 	border: 1px solid var(--color-border);
 	border-radius: var(--radius-input);
+	font-weight: var(--weight-regular);
+}
+
+.form-field .radio-pair__option:focus-within {
+	outline: var(--focus-ring-width) solid var(--focus-ring-color);
+	outline-offset: var(--focus-ring-offset);
+}
+
+.radio-pair__option .icon {
+	flex: 0 0 auto;
 	color: var(--color-text);
+}
+
+/* Radio moves to the trailing edge; source order keeps it first for the label. */
+.form-field .radio-pair__option input[type="radio"] {
+	order: 3;
+	flex: 0 0 auto;
+	accent-color: var(--color-accent);
+	inline-size: 1rem;
+	block-size: 1rem;
+}
+
+.form-field .radio-pair__option input[type="tel"],
+.form-field .radio-pair__option input[type="email"] {
+	order: 2;
+	flex: 1 1 auto;
+	min-inline-size: 0;
+	padding: var(--space-xs) 0;
+	background: none;
+	border: 0;
+	color: var(--color-text);
+}
+
+.form-field .radio-pair__option input[type="tel"]:focus-visible,
+.form-field .radio-pair__option input[type="email"]:focus-visible {
+	outline: none;
+}
+
+@media (min-width: 40rem) {
+	.radio-pair {
+		grid-template-columns: repeat(2, minmax(0, 1fr));
+	}
 }
 
 .form-footer {
@@ -2870,20 +2922,44 @@ hr {
 	margin-block-start: var(--space-2xl);
 }
 
+/*
+ * Icon and title share a row with the description spanning beneath, matching the
+ * comp -- and matching the Our Values quadrants, which use the same treatment.
+ */
 .service-card {
+	display: grid;
+	grid-template-columns: auto 1fr;
+	align-items: center;
+	gap: var(--space-m) var(--space-s);
 	padding: var(--space-l);
-	gap: var(--space-m);
+}
+
+.service-card__icon {
+	grid-row: 1;
+	display: inline-flex;
+	align-items: center;
+	justify-content: center;
+	inline-size: 3rem;
+	block-size: 3rem;
+	border-radius: var(--radius-pill);
+	background-color: var(--color-bg);
+	color: var(--color-accent);
+	border: 1px solid var(--color-accent);
 }
 
 .service-card__title {
+	grid-row: 1;
 	margin: 0;
-	font-size: var(--step-h4);
+	font-size: var(--step-body-lg);
+	font-weight: var(--weight-semibold);
 }
 
 .service-card__text {
+	grid-column: 1 / -1;
 	margin: 0;
 	color: var(--color-text-muted);
 	font-size: var(--step-body-sm);
+	line-height: var(--leading-body);
 }
 
 .service-promo {
@@ -2921,6 +2997,17 @@ hr {
 /* ==========================================================================
    28. Components — contact page
    ========================================================================== */
+
+/*
+ * The contact channel cards reuse the feature-strip shell, but their icons are SVGs
+ * from the shared set rather than the pre-ringed PNG exports the home/services strip
+ * uses -- so they need the ring drawn here. Scoped to this section only, so the
+ * feature strip's own icons stay un-ringed and don't double up.
+ */
+.contact-channels .feature-strip__icon {
+	color: var(--color-accent);
+	border: 1px solid var(--color-accent);
+}
 
 .feature-strip__card--social {
 	cursor: default;

@@ -37,8 +37,8 @@ if ( empty( $args['heading'] ) || empty( $args['items'] ) ) {
 		<div class="grid grid--3 service-group__grid">
 			<?php foreach ( $args['items'] as $estatein_item ) : ?>
 				<div class="card service-card">
-					<span class="feature-strip__icon">
-						<?php estatein_icon( $estatein_item['icon'], array( 'size' => 24 ) ); ?>
+					<span class="service-card__icon">
+						<?php estatein_icon( $estatein_item['icon'], array( 'size' => 22 ) ); ?>
 					</span>
 					<h3 class="service-card__title"><?php echo esc_html( $estatein_item['title'] ); ?></h3>
 					<p class="service-card__text"><?php echo esc_html( $estatein_item['text'] ); ?></p>

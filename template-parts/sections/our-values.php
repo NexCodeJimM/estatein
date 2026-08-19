@@ -37,7 +37,7 @@ $estatein_values = array(
 );
 ?>
 <section class="section section--tight" aria-labelledby="our-values-heading">
-	<div class="container split split--reverse">
+	<div class="container split">
 		<div class="split__content">
 			<span class="eyebrow" aria-hidden="true"><?php estatein_section_spark(); ?></span>
 			<h2 id="our-values-heading"><?php esc_html_e( 'Our Values', 'estatein' ); ?></h2>
@@ -50,12 +50,10 @@ $estatein_values = array(
 			<?php foreach ( $estatein_values as $estatein_value ) : ?>
 				<div class="value-grid__item">
 					<span class="value-grid__icon">
-						<?php estatein_icon( $estatein_value['icon'], array( 'size' => 20 ) ); ?>
+						<?php estatein_icon( $estatein_value['icon'], array( 'size' => 22 ) ); ?>
 					</span>
-					<div>
-						<h3 class="value-grid__title"><?php echo esc_html( $estatein_value['title'] ); ?></h3>
-						<p class="value-grid__text"><?php echo esc_html( $estatein_value['text'] ); ?></p>
-					</div>
+					<h3 class="value-grid__title"><?php echo esc_html( $estatein_value['title'] ); ?></h3>
+					<p class="value-grid__text"><?php echo esc_html( $estatein_value['text'] ); ?></p>
 				</div>
 			<?php endforeach; ?>
 		</div>

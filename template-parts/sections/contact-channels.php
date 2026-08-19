@@ -17,7 +17,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 $estatein_email = get_option( 'admin_email' );
 $estatein_social = estatein_get_social_links();
 ?>
-<section class="section section--tight" aria-label="<?php esc_attr_e( 'Contact channels', 'estatein' ); ?>">
+<section class="section section--tight contact-channels" aria-label="<?php esc_attr_e( 'Contact channels', 'estatein' ); ?>">
 	<div class="container">
 		<div class="grid grid--4">
 			<?php

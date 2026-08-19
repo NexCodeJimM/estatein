@@ -20,7 +20,15 @@ $estatein_stats       = array(
 	<div class="container split">
 		<div class="split__content">
 			<span class="eyebrow" aria-hidden="true"><?php estatein_section_spark(); ?></span>
-			<h2 id="our-journey-heading"><?php esc_html_e( 'Our Journey', 'estatein' ); ?></h2>
+			<?php
+			/*
+			 * h1, not h2: the About comp has no separate page-hero heading, so "Our
+			 * Journey" is the page's first and only top-level heading. Rendering it as
+			 * an h2 left the page with no h1 at all -- caught by counting h1s per page
+			 * rather than assuming the hero removal was self-contained.
+			 */
+			?>
+			<h1 id="our-journey-heading" class="section-header__heading"><?php esc_html_e( 'Our Journey', 'estatein' ); ?></h1>
 			<p class="split__lead">
 				<?php esc_html_e( "Our story is one of continuous growth and evolution. We started as a small team with big dreams, determined to create a real estate platform that transcended the ordinary. Over the years, we've expanded our reach, forged valuable partnerships, and gained the trust of countless clients.", 'estatein' ); ?>
 			</p>

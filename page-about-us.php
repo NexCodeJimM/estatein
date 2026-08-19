@@ -18,7 +18,10 @@ get_header();
 while ( have_posts() ) :
 	the_post();
 
-	get_template_part( 'template-parts/sections/page-hero' );
+	/*
+	 * No page-hero here: the comp opens straight into "Our Journey" from the header,
+	 * unlike Services/Contact/Properties which each have a heading + lead block.
+	 */
 	get_template_part( 'template-parts/sections/our-journey' );
 	get_template_part( 'template-parts/sections/our-values' );
 	get_template_part( 'template-parts/sections/our-achievements' );
