@@ -46,8 +46,8 @@ $estatein_features = array(
 	),
 );
 ?>
-<section class="section section--tight feature-strip">
-	<div class="container">
+<section class="feature-strip">
+	<div class="feature-strip__panel">
 		<div class="grid grid--4">
 			<?php foreach ( $estatein_features as $estatein_feature ) : ?>
 				<a class="feature-strip__card" href="<?php echo esc_url( $estatein_feature['url'] ? $estatein_feature['url'] : '#' ); ?>">

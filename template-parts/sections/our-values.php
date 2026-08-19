@@ -13,24 +13,28 @@ if ( ! defined( 'ABSPATH' ) ) {
 	exit;
 }
 
+/*
+ * Client-supplied PNG exports, which carry their own ring ornament -- so the wrapper
+ * draws no ring of its own, the same arrangement as the feature strip.
+ */
 $estatein_values = array(
 	array(
-		'icon'  => 'star',
+		'icon'  => 'trust-icon.png',
 		'title' => __( 'Trust', 'estatein' ),
 		'text'  => __( 'Trust is the cornerstone of every successful real estate transaction.', 'estatein' ),
 	),
 	array(
-		'icon'  => 'building',
+		'icon'  => 'exellence-icon.png',
 		'title' => __( 'Excellence', 'estatein' ),
 		'text'  => __( 'We set the bar high for ourselves. From the properties we list to the services we provide.', 'estatein' ),
 	),
 	array(
-		'icon'  => 'bulb',
+		'icon'  => 'client-centric-icon.png',
 		'title' => __( 'Client-Centric', 'estatein' ),
 		'text'  => __( 'Your dreams and needs are at the center of our universe. We listen, understand.', 'estatein' ),
 	),
 	array(
-		'icon'  => 'star',
+		'icon'  => 'our-commitment-icon.png',
 		'title' => __( 'Our Commitment', 'estatein' ),
 		'text'  => __( 'We are dedicated to providing you with the highest level of service, professionalism, and support.', 'estatein' ),
 	),
@@ -50,7 +54,10 @@ $estatein_values = array(
 			<?php foreach ( $estatein_values as $estatein_value ) : ?>
 				<div class="value-grid__item">
 					<span class="value-grid__icon">
-						<?php estatein_icon( $estatein_value['icon'], array( 'size' => 22 ) ); ?>
+						<img
+							src="<?php echo esc_url( ESTATEIN_URI . 'assets/images/icons/' . $estatein_value['icon'] ); ?>"
+							width="74" height="74" alt="" loading="lazy" decoding="async"
+						>
 					</span>
 					<h3 class="value-grid__title"><?php echo esc_html( $estatein_value['title'] ); ?></h3>
 					<p class="value-grid__text"><?php echo esc_html( $estatein_value['text'] ); ?></p>
