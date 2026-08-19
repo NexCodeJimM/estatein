@@ -125,7 +125,7 @@ function estatein_register_testimonial_cpt() {
 			'public'       => true,
 			'menu_icon'    => 'dashicons-format-quote',
 			'menu_position' => 22,
-			'supports'     => array( 'title', 'thumbnail' ),
+			'supports'     => array( 'title', 'thumbnail', 'page-attributes' ),
 			'has_archive'  => 'testimonials',
 			'rewrite'      => array(
 				'slug'       => 'testimonials',

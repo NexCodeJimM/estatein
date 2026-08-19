@@ -16,7 +16,11 @@ if ( ! defined( 'ABSPATH' ) ) {
 	exit;
 }
 
-$estatein_hero_image    = get_theme_mod( 'estatein_hero_image', '' );
+// The supplied artwork is the default; the Customizer can replace it.
+$estatein_hero_image = get_theme_mod( 'estatein_hero_image', '' );
+if ( ! $estatein_hero_image ) {
+	$estatein_hero_image = ESTATEIN_URI . 'assets/images/hero-section.png';
+}
 
 $estatein_stats = array(
 	array( 'number' => '200+', 'label' => __( 'Happy Customers', 'estatein' ) ),
@@ -88,8 +92,24 @@ $estatein_stats = array(
 					width="175" height="175" alt="" loading="eager" decoding="async"
 				>
 			</picture>
+			<?php
+			/*
+			 * Two sources, because the client supplied one file and it is the 390 frame:
+			 * a 358x302 crop with the mobile comp's rounded corners baked into its alpha.
+			 * Stretched across the 1024+ hero it upscaled badly AND showed those corners,
+			 * which the desktop comp does not have. So from 1024 the <picture> swaps to a
+			 * 909x813 crop of the same building lifted from the 1920 export (square, with
+			 * the ornament painted out of its left edge), and the supplied file serves the
+			 * stacked layout it was drawn for. A Customizer image, when set, replaces both.
+			 */
+			?>
 			<?php if ( $estatein_hero_image ) : ?>
-				<img class="hero__image" src="<?php echo esc_url( $estatein_hero_image ); ?>" alt="" loading="eager" fetchpriority="high">
+				<picture>
+					<?php if ( false !== strpos( $estatein_hero_image, 'assets/images/hero-section.png' ) ) : ?>
+						<source srcset="<?php echo esc_url( ESTATEIN_URI . 'assets/images/hero-desktop.jpg' ); ?>" media="(min-width: 64rem)">
+					<?php endif; ?>
+					<img class="hero__image" src="<?php echo esc_url( $estatein_hero_image ); ?>" width="358" height="302" alt="" loading="eager" fetchpriority="high">
+				</picture>
 			<?php else : ?>
 				<div class="hero__image hero__image--placeholder" aria-hidden="true">
 					<?php estatein_icon( 'building', array( 'size' => 64 ) ); ?>

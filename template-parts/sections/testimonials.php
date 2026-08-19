@@ -14,6 +14,11 @@ $estatein_query = new WP_Query(
 		'post_type'      => 'testimonial',
 		'posts_per_page' => 12,
 		'no_found_rows'  => false,
+		// Order attribute first so the design's three lead; the rest by recency.
+		'orderby'        => array(
+			'menu_order' => 'ASC',
+			'date'       => 'DESC',
+		),
 	)
 );
 
