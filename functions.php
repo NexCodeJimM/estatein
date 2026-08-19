@@ -42,6 +42,7 @@ $estatein_modules = array(
 	'customizer',    // Site-wide chrome options.
 	'post-types',    // Property/agent/testimonial CPTs and property taxonomies.
 	'forms',         // Enquiry/contact form pipeline and the private enquiry CPT.
+	'seo',           // Meta description, Open Graph/Twitter, JSON-LD, LCP preload.
 	'acf',           // Local-JSON field group wiring.
 );
 

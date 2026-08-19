@@ -146,6 +146,14 @@ p, h1, h2, h3, h4, h5, h6, li, dd {
 	/* --- Grey ramp (borders, dividers, disabled) -------------------------- */
 	--color-grey-30: #4D4D4D;
 	--color-grey-40: #666666;
+	/*
+	 * Placeholder text. The comps sample at #666666, which is 3.0:1 on the #1A1A1A
+	 * input fill -- under WCAG AA's 4.5:1 for text. #8A8A8A is the nearest grey that
+	 * clears it on both the surface and the page (5.0:1 / 5.3:1); one shade lighter
+	 * than drawn, the one deliberate departure from the comp's palette. Logged in
+	 * the README's contrast audit.
+	 */
+	--color-placeholder: #8A8A8A;
 	--color-grey-50: #808080;
 	--color-grey-60: #999999;
 
@@ -2881,7 +2889,7 @@ hr {
 }
 
 .property-search__input::placeholder {
-	color: var(--color-grey-40);
+	color: var(--color-placeholder);
 }
 
 .property-search__input:focus-visible {
@@ -3111,7 +3119,7 @@ hr {
 
 .form-field input::placeholder,
 .form-field textarea::placeholder {
-	color: var(--color-grey-40);
+	color: var(--color-placeholder);
 }
 
 /* Native select made transparent over its own chevron, same trick as the search bar. */
