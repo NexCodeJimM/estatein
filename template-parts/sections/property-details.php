@@ -26,7 +26,7 @@ if ( function_exists( 'get_field' ) ) {
 ?>
 <section class="section section--tight" aria-label="<?php esc_attr_e( 'Property description and features', 'estatein' ); ?>">
 	<div class="container split split--top">
-		<div class="card property-description">
+		<div class="property-description">
 			<h2 class="property-description__heading"><?php esc_html_e( 'Description', 'estatein' ); ?></h2>
 
 			<div class="property-description__content">
@@ -77,13 +77,13 @@ if ( function_exists( 'get_field' ) ) {
 		</div>
 
 		<?php if ( $estatein_features ) : ?>
-			<div class="card property-features">
+			<div class="property-features">
 				<h2 class="property-features__heading"><?php esc_html_e( 'Key Features and Amenities', 'estatein' ); ?></h2>
 
 				<ul class="property-features__list" role="list">
 					<?php foreach ( $estatein_features as $estatein_feature ) : ?>
 						<li class="property-features__item">
-							<?php estatein_icon( 'star', array( 'size' => 16 ) ); ?>
+							<?php estatein_icon( 'bolt', array( 'size' => 20 ) ); ?>
 							<?php echo esc_html( $estatein_feature ); ?>
 						</li>
 					<?php endforeach; ?>

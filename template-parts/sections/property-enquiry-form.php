@@ -27,6 +27,11 @@ if ( ! defined( 'ABSPATH' ) ) {
 $estatein_heading  = ! empty( $args['heading'] ) ? $args['heading'] : __( "Let's Make it Happen", 'estatein' );
 $estatein_lead      = ! empty( $args['lead'] ) ? $args['lead'] : __( "Ready to take the first step toward your dream property? Fill out the form below, and our real estate wizards will work their magic to find your perfect match. Don't wait; let's embark on this exciting journey together.", 'estatein' );
 $estatein_selected  = ! empty( $args['selected_property'] ) ? $args['selected_property'] : '';
+/*
+ * 'split' puts the header in a left column beside the form card (the single-property
+ * comp); the default stacks the header over a full-width card (the Properties comp).
+ */
+$estatein_layout    = ( isset( $args['layout'] ) && 'split' === $args['layout'] ) ? 'split' : 'stack';
 
 $estatein_locations = get_terms( array( 'taxonomy' => 'property_location', 'hide_empty' => false ) );
 $estatein_types      = get_terms( array( 'taxonomy' => 'property_type', 'hide_empty' => false ) );
@@ -41,8 +46,8 @@ $estatein_invalid = static function ( $key ) use ( $estatein_result ) {
 };
 $estatein_method  = $estatein_v( 'contact_method' ) ? $estatein_v( 'contact_method' ) : 'phone';
 ?>
-<section class="section section--tight enquiry" aria-labelledby="enquiry-heading">
-	<div class="container">
+<section class="section section--tight enquiry enquiry--<?php echo esc_attr( $estatein_layout ); ?>" aria-labelledby="enquiry-heading">
+	<div class="container enquiry__inner">
 		<?php
 		get_template_part(
 			'template-parts/global/section-header',
@@ -61,7 +66,7 @@ $estatein_method  = $estatein_v( 'contact_method' ) ? $estatein_v( 'contact_meth
 			estatein_form_status( $estatein_result );
 			?>
 
-			<div class="form-grid form-grid--4">
+			<div class="form-grid <?php echo 'split' === $estatein_layout ? 'form-grid--2' : 'form-grid--4'; ?>">
 				<div class="form-field">
 					<label for="enquiry-first-name"><?php esc_html_e( 'First Name', 'estatein' ); ?></label>
 					<input type="text" id="enquiry-first-name" name="first_name" autocomplete="given-name" placeholder="<?php esc_attr_e( 'Enter First Name', 'estatein' ); ?>" value="<?php echo esc_attr( $estatein_v( 'first_name' ) ); ?>" required aria-describedby="enquiry-first-name-error"<?php echo $estatein_invalid( 'first_name' ); // phpcs:ignore WordPress.Security.EscapingOutput.OutputNotEscaped -- Static attribute string. ?>>

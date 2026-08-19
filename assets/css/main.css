@@ -967,9 +967,21 @@ hr {
    9. Components — call-to-action band
    ========================================================================== */
 
+/*
+ * The band's backdrop is the design's perspective-grid artwork (cubes rising from the
+ * lower-left and right corners). No file was supplied for it, so it is lifted from the
+ * 1920 export's own band with the copy and button painted out -- those sit on a flat
+ * part of the field -- and stretched with cover, which at 1440 crops ~8px top and
+ * bottom and keeps the corners where the 1440 export shows them. Replace with the
+ * source asset if one turns up; the CSS does not change.
+ */
 .cta-band {
 	border-block-start: 1px solid var(--color-border);
 	background-color: var(--color-bg);
+	background-image: url("../images/cta-bg.png");
+	background-size: cover;
+	background-position: center;
+	background-repeat: no-repeat;
 }
 
 /*
@@ -982,15 +994,18 @@ hr {
 	display: flex;
 	flex-direction: column;
 	align-items: stretch;
-	gap: var(--space-l);
+	gap: 1.875rem;             /* 30 between copy and button on the 390 export */
 	padding-block: 3.125rem;   /* 50 → 60 */
 }
 
+/* 928px: the comp's lead breaks "…real estate advice, | Estatein is here…" -- its first
+   line is 929px and "Estatein" would need ~993, which at the browser's ~1% tighter
+   setting brackets the cap between 920 and 983. */
 .cta-band__content {
 	display: flex;
 	flex-direction: column;
 	gap: var(--space-2xs);
-	max-inline-size: 60rem;
+	max-inline-size: 58rem;
 }
 
 .cta-band__title {
@@ -2258,7 +2273,7 @@ hr {
 }
 
 .feature-strip .grid {
-	gap: 1.25rem;
+	gap: 0.625rem;   /* 10px between the four cards, measured on Home and Services */
 }
 
 /* Centre-aligned: icon centred above centred text, with the arrow pinned top-right. */
@@ -2268,11 +2283,12 @@ hr {
 	flex-direction: column;
 	align-items: center;
 	justify-content: center;
-	gap: var(--space-m);
-	padding: var(--space-l) var(--space-m);
+	gap: 1.25rem;
+	min-block-size: 10rem;   /* 160px on the comps */
+	padding: var(--space-m) var(--space-m);
 	background-color: var(--color-surface);
 	border: 1px solid var(--color-border);
-	border-radius: var(--radius-card);
+	border-radius: 0.75rem;
 	color: var(--color-text);
 	text-align: center;
 	text-decoration: none;
@@ -2292,8 +2308,8 @@ hr {
 	display: inline-flex;
 	align-items: center;
 	justify-content: center;
-	inline-size: 4rem;
-	block-size: 4rem;
+	inline-size: 3.75rem;   /* 60px */
+	block-size: 3.75rem;
 }
 
 .feature-strip__icon img {
@@ -2305,12 +2321,13 @@ hr {
 	position: absolute;
 	inset-block-start: var(--space-m);
 	inset-inline-end: var(--space-m);
-	color: var(--color-text-muted);
+	color: var(--color-grey-40);
 }
 
 .feature-strip__title {
-	font-weight: var(--weight-medium);
-	font-size: var(--step-body-lg);
+	font-weight: var(--weight-semibold);
+	font-size: var(--step-body);   /* 16px: cap/x-height measure 11/8 rows on the comp */
+	line-height: var(--leading-compact);
 }
 
 /* ==========================================================================
@@ -2895,10 +2912,16 @@ hr {
 	color: var(--color-text-muted);
 }
 
+/*
+ * margin-inline-start: auto is what parks this at the trailing edge -- the <select>
+ * between icon and chevron is absolutely positioned, so without it the chevron sat
+ * flush against the icon cell, over the first letter of the label.
+ */
 .property-search__field-chevron {
 	display: flex;
 	align-items: center;
 	flex: 0 0 auto;
+	margin-inline-start: auto;
 	padding-inline: 0.5rem calc(1.25rem - 1px);
 	color: var(--color-text);
 }
@@ -3371,222 +3394,394 @@ hr {
 
 /* ==========================================================================
    26. Components — single property
+   --------------------------------------------------------------------------
+   Measured on the 1440 property-details comp throughout.
    ========================================================================== */
+
+/* --- Header: title + location pill left, price right ------------------------ */
+
+.property-header {
+	padding-block: 3.75rem 2.5rem;
+}
 
 .property-header__inner {
 	display: flex;
-	flex-direction: column;
-	gap: var(--space-m);
+	flex-wrap: wrap;
+	align-items: center;
+	justify-content: space-between;
+	gap: var(--space-s) var(--space-l);
 }
 
 .property-header__title-group {
 	display: flex;
 	flex-wrap: wrap;
 	align-items: center;
-	gap: var(--space-s);
+	gap: 1.25rem;
 }
 
 .property-header__title {
 	margin: 0;
+	font-size: clamp(1.5rem, 1.314rem + 0.76vw, 1.875rem);   /* 24 → 30 */
+	line-height: 1.5;
+}
+
+/* 37px bordered pill with the pin and 14px text, the comp's "Malibu, California". */
+.property-header__location {
+	display: inline-flex;
+	align-items: center;
+	gap: 0.375rem;
+	block-size: 2.3125rem;
+	padding-inline: calc(0.75rem - 1px);
+	border: 1px solid var(--color-border);
+	border-radius: var(--radius-button);
+	background-color: var(--color-bg);
+	font-size: var(--step-body-sm);
+	line-height: 1;
+}
+
+.property-header__price {
+	display: flex;
+	flex-direction: column;
+	align-items: flex-start;
 }
 
 .property-header__price-value {
-	display: block;
-	font-size: var(--step-h2);
-	font-weight: var(--weight-bold);
+	font-size: 1.5rem;
+	line-height: 1.5;
+	font-weight: var(--weight-semibold);
 }
 
 @media (min-width: 64rem) {
-	.property-header__inner {
-		flex-direction: row;
-		align-items: center;
-		justify-content: space-between;
+	.property-header {
+		padding-block: 5.3125rem 2.875rem;   /* row top at 211, panel at 299 */
+	}
+
+	.property-header__price {
+		align-items: flex-end;
 	}
 }
 
-/* --- Gallery -------------------------------------------------------------- */
+/* --- Gallery panel ---------------------------------------------------------- */
 
+/*
+ * 1280 x 780 framed panel (#1A1A1A, 40px padding). Thumb strip: a #141414 bar, 10px
+ * padding, 122x74 thumbs 10px apart. Two 585x506 frames 30px apart, 20px under the
+ * strip. Pager: a 206x60 pill, two 44px discs, dashes between.
+ */
 .property-gallery {
-	display: grid;
-	grid-template-columns: repeat(2, minmax(0, 1fr));
-	gap: var(--space-s);
-}
+	--gallery-pad: 1.25rem;
 
-.property-gallery__item {
-	display: block;
-	border-radius: var(--radius-card);
-	overflow: hidden;
+	display: flex;
+	flex-direction: column;
+	gap: 1.25rem;
+	padding: calc(var(--gallery-pad) - 1px);
+	border: 1px solid var(--color-border);
+	border-radius: 0.75rem;
 	background-color: var(--color-surface);
 }
 
-.property-gallery__item img {
+.property-gallery__thumbs {
+	display: flex;
+	gap: 0.625rem;
+	margin: 0;
+	padding: calc(0.625rem - 1px);
+	list-style: none;
+	overflow-x: auto;
+	scrollbar-width: thin;
+	border: 1px solid var(--color-border);
+	border-radius: 0.625rem;
+	background-color: var(--color-bg);
+}
+
+.property-gallery__thumbs li {
+	flex: 0 0 auto;
+}
+
+.property-gallery__thumb {
+	display: block;
+	inline-size: 7.625rem;
+	block-size: 4.625rem;
+	border-radius: 0.5rem;
+	overflow: hidden;
+	opacity: 0.55;
+	transition: opacity var(--transition-fast);
+}
+
+.property-gallery__thumb img {
 	inline-size: 100%;
 	block-size: 100%;
-	aspect-ratio: 1 / 1;
 	object-fit: cover;
 }
 
-.property-gallery__item--large img {
-	aspect-ratio: 4 / 3;
+.property-gallery__thumb.is-current,
+.property-gallery__thumb:hover,
+.property-gallery__thumb:focus-visible {
+	opacity: 1;
 }
 
-@media (min-width: 40rem) {
+.property-gallery__stage {
+	display: grid;
+	grid-template-columns: 1fr;
+	gap: 1.25rem;
+}
+
+.property-gallery__frame {
+	margin: 0;
+	aspect-ratio: 585 / 506;
+	border-radius: 0.625rem;
+	overflow: hidden;
+	background-color: var(--color-bg);
+}
+
+.property-gallery__frame img {
+	inline-size: 100%;
+	block-size: 100%;
+	object-fit: cover;
+}
+
+.property-gallery__pager {
+	display: flex;
+	align-items: center;
+	gap: 0.75rem;
+	align-self: center;
+	padding: 0.5rem;
+	border-radius: var(--radius-pill);
+	background-color: var(--color-bg);
+}
+
+.property-gallery__prev .icon {
+	transform: rotate(180deg);
+}
+
+.property-gallery__dots {
+	display: flex;
+	gap: 0.25rem;
+}
+
+.property-gallery__dot {
+	inline-size: 0.625rem;
+	block-size: 0.1875rem;
+	border-radius: var(--radius-pill);
+	background-color: var(--color-border);
+}
+
+.property-gallery__dot.is-active {
+	background-color: var(--color-accent);
+}
+
+@media (min-width: 64rem) {
 	.property-gallery {
-		grid-template-columns: repeat(4, minmax(0, 1fr));
+		--gallery-pad: 2.5rem;
 	}
 
-	.property-gallery__item--large {
-		grid-column: span 2;
+	.property-gallery__stage {
+		grid-template-columns: repeat(2, minmax(0, 1fr));
+		gap: 1.875rem;
 	}
 }
 
-/* --- Description + features ------------------------------------------------ */
+/* --- Description + features ---------------------------------------------- */
 
 .split--top {
 	align-items: start;
+	gap: 1.25rem;
 }
 
 .property-description,
 .property-features {
-	padding: var(--space-l);
-	gap: var(--space-m);
+	display: flex;
+	flex-direction: column;
+	padding: calc(2.5rem - 1px);
+	border: 1px solid var(--color-border);
+	border-radius: 0.75rem;
+	background-color: var(--color-bg);
 }
 
 .property-description__heading,
 .property-features__heading {
-	margin: 0;
-	font-size: var(--step-h4);
+	margin: 0 0 0.875rem;
+	font-size: 1.25rem;
+	line-height: 1.5;
 }
 
 .property-description__content {
 	color: var(--color-text-muted);
-	line-height: var(--leading-body);
+	font-size: var(--step-body-fluid);
+	line-height: var(--leading-compact);
 }
 
+.property-description__content > :last-child {
+	margin-block-end: 0;
+}
+
+/* Three equal cells split by hairlines, under a rule 30px below the copy. */
 .property-description__meta {
 	display: grid;
 	grid-template-columns: repeat(3, minmax(0, 1fr));
-	gap: var(--space-m);
-	padding-block-start: var(--space-m);
+	margin-block-start: 1.875rem;
+	padding-block-start: 1.25rem;
 	border-block-start: 1px solid var(--color-border);
+}
+
+.property-description__meta-item + .property-description__meta-item {
+	padding-inline-start: 1.25rem;
+	border-inline-start: 1px solid var(--color-border);
 }
 
 .property-description__meta-label {
 	display: flex;
 	align-items: center;
-	gap: var(--space-3xs);
+	gap: 0.375rem;
 	color: var(--color-text-muted);
 	font-size: var(--step-body-sm);
+	line-height: var(--leading-compact);
 }
 
 .property-description__meta-value {
 	display: block;
-	margin-block-start: var(--space-3xs);
-	font-size: var(--step-h4);
+	margin-block-start: 0.5rem;
+	font-size: 1.25rem;
+	line-height: 1.5;
 	font-weight: var(--weight-semibold);
 }
 
 .property-features__list {
 	display: flex;
 	flex-direction: column;
-	gap: var(--space-s);
-	margin: 0;
+	gap: 1rem;
+	margin: 1.25rem 0 0;
 	padding: 0;
+	list-style: none;
 }
 
+/* Accent bar down the left, surface fading to the page colour across the row. */
 .property-features__item {
 	display: flex;
-	align-items: flex-start;
-	gap: var(--space-s);
-	padding: var(--space-s);
-	background-color: var(--color-bg);
-	border-inline-start: 2px solid var(--color-accent);
-	border-radius: 0 var(--radius-input) var(--radius-input) 0;
+	align-items: center;
+	gap: 0.625rem;
+	min-block-size: 3.5rem;
+	padding: 1rem 1.25rem 1rem calc(1.25rem - 1px);
+	border-inline-start: 1px solid var(--color-accent);
+	background: linear-gradient(90deg, var(--color-surface), transparent 100%);
 	color: var(--color-text-muted);
+	font-size: var(--step-body-fluid);
+	line-height: var(--leading-compact);
 }
 
 .property-features__item .icon {
 	flex: 0 0 auto;
-	color: var(--color-accent);
-	margin-block-start: 0.2em;
+	color: var(--color-text);
 }
 
-/* --- Pricing ---------------------------------------------------------------- */
+/* --- Inquire: split layout -------------------------------------------------- */
 
+@media (min-width: 64rem) {
+	.enquiry--split .enquiry__inner {
+		display: grid;
+		grid-template-columns: 25.8125rem minmax(0, 1fr);   /* 413 | the rest, 80 between */
+		gap: 5rem;
+		align-items: start;
+	}
+
+	.enquiry--split .section-header {
+		margin-block-end: 0;
+	}
+
+	.form-grid--2 {
+		grid-template-columns: repeat(2, minmax(0, 1fr));
+	}
+}
+
+/* --- Pricing ------------------------------------------------------------------ */
+
+/* Note strip: "Note" label | rule | copy, 70px tall. */
 .pricing-note {
 	display: flex;
-	flex-direction: column;
-	gap: var(--space-2xs);
-	padding: var(--space-m) var(--space-l);
-	margin-block-end: var(--space-l);
-	background-color: var(--color-surface);
+	align-items: center;
+	gap: var(--space-s);
+	padding: calc(1.25rem - 1px) calc(2.5rem - 1px);
 	border: 1px solid var(--color-border);
-	border-radius: var(--radius-card);
+	border-radius: 0.75rem;
+	background-color: var(--color-surface);
 }
 
 .pricing-note__label {
+	flex: 0 0 auto;
+	padding-inline-end: var(--space-s);
+	border-inline-end: 1px solid var(--color-border);
+	font-size: 1.25rem;
 	font-weight: var(--weight-semibold);
 }
 
 .pricing-note p {
 	margin: 0;
 	color: var(--color-text-muted);
+	font-size: var(--step-body-sm);
+	line-height: var(--leading-compact);
 }
 
-@media (min-width: 40rem) {
-	.pricing-note {
-		flex-direction: row;
-		align-items: center;
-		gap: var(--space-l);
-	}
-}
-
+/* Listing price in a 236px aside (80–316), panels from 316 to the right edge. */
 .pricing-layout {
+	display: grid;
+	grid-template-columns: 1fr;
+	gap: 1.25rem 0;
+	margin-block-start: 2.5rem;
+}
+
+.pricing-layout__price {
 	display: flex;
 	flex-direction: column;
-	gap: var(--space-l);
 }
 
 .pricing-layout__price-value {
-	display: block;
-	font-size: var(--step-h3);
-	font-weight: var(--weight-bold);
+	font-size: 1.875rem;
+	line-height: 1.5;
+	font-weight: var(--weight-semibold);
 }
 
 .pricing-panels {
-	display: grid;
-	grid-template-columns: 1fr;
-	gap: var(--space-l);
+	display: flex;
+	flex-direction: column;
+	gap: 2.5rem;
 }
 
 .pricing-panel {
-	padding: var(--space-l);
-	gap: 0;
+	padding: calc(2.5rem - 1px);
+	border: 1px solid var(--color-border);
+	border-radius: 0.75rem;
+	background-color: var(--color-bg);
 }
 
+/* Title | Learn More, a rule 30px under the button. */
 .pricing-panel__head {
-	padding-block-end: var(--space-m);
-	margin-block-end: var(--space-m);
+	display: flex;
+	align-items: center;
+	justify-content: space-between;
+	gap: var(--space-s);
+	padding-block-end: 1.875rem;
 	border-block-end: 1px solid var(--color-border);
 }
 
 .pricing-panel__head h3 {
 	margin: 0;
-	font-size: var(--step-h4);
+	font-size: 1.25rem;
+	line-height: 1.5;
 }
 
+/*
+ * Rows are a two-column grid: a hairline between the two cells of a row, a rule
+ * between rows, 30px of padding all round each cell. A lone last cell spans the row.
+ */
 .pricing-panel__body {
-	display: flex;
-	flex-direction: column;
-	gap: var(--space-m);
+	display: grid;
+	grid-template-columns: 1fr;
 }
 
 .pricing-row {
-	display: grid;
-	grid-template-columns: 1fr auto;
-	align-items: center;
-	gap: var(--space-2xs) var(--space-m);
-	padding-block-end: var(--space-m);
+	display: flex;
+	flex-direction: column;
+	gap: 0.75rem;
+	padding: 1.875rem 0;
 	border-block-end: 1px solid var(--color-border);
 }
 
@@ -3598,103 +3793,244 @@ hr {
 .pricing-row__label {
 	color: var(--color-text-muted);
 	font-size: var(--step-body-sm);
+	line-height: var(--leading-compact);
+}
+
+.pricing-row__figure {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: center;
+	gap: 0.625rem;
 }
 
 .pricing-row__value {
-	font-size: var(--step-h4);
+	font-size: 1.25rem;
+	line-height: 1.5;
 	font-weight: var(--weight-semibold);
-	text-align: end;
 }
 
 .pricing-row__descriptor {
-	grid-column: 1 / -1;
-	justify-self: start;
+	block-size: 2.0625rem;
+	padding-inline: calc(0.75rem - 1px);
+	border: 1px solid var(--color-border);
+	background-color: var(--color-surface);
+	color: var(--color-text-muted);
 	white-space: normal;
 }
 
-@media (min-width: 64rem) {
-	.pricing-panels {
+@media (min-width: 48rem) {
+	.pricing-panel__body:not(.pricing-panel__body--single) {
 		grid-template-columns: repeat(2, minmax(0, 1fr));
+		column-gap: 0;
+	}
+
+	.pricing-panel__body:not(.pricing-panel__body--single) .pricing-row:nth-child(odd):not(:last-child) {
+		padding-inline-end: 1.25rem;
+		border-inline-end: 1px solid var(--color-border);
+	}
+
+	.pricing-panel__body:not(.pricing-panel__body--single) .pricing-row:nth-child(even) {
+		padding-inline-start: 1.25rem;
+	}
+
+	/* The second-to-last cell keeps its rule when a lone last cell follows it. */
+	.pricing-panel__body:not(.pricing-panel__body--single) .pricing-row:nth-last-child(2):nth-child(odd) {
+		border-block-end: 1px solid var(--color-border);
+		padding-block-end: 1.875rem;
+	}
+
+	.pricing-panel__body:not(.pricing-panel__body--single) .pricing-row:last-child:nth-child(odd) {
+		grid-column: 1 / -1;
+	}
+}
+
+@media (min-width: 64rem) {
+	.pricing-layout {
+		grid-template-columns: 14.75rem minmax(0, 1fr);
 	}
 }
 
 /* ==========================================================================
    27. Components — service group (Services page)
+   --------------------------------------------------------------------------
+   Measured on the 1440 Services comp. Icon cards are 413 wide, 20 apart, 40px
+   padding: a 60px ring with a 20px accent-tint glyph, the 20px title centred on it
+   16px to the right, then 16px copy 20px below, aligned with the ring's left edge.
+   The wide promo takes two cells (846x232) with a 24px title, 16px copy and a
+   secondary button centred on the right; the third group turns the whole thing
+   sideways -- header and a stacked promo in a 413px column, the four cards in a
+   #1A1A1A panel with 10px padding and gaps on the right.
    ========================================================================== */
 
 .service-group__grid {
-	margin-block-start: var(--space-2xl);
+	display: grid;
+	grid-template-columns: 1fr;
+	gap: 1.25rem;
+}
+
+.service-card {
+	display: flex;
+	flex-direction: column;
+	gap: 1.25rem;
+	padding: calc(2.5rem - 1px);
+	border: 1px solid var(--color-border);
+	border-radius: 0.75rem;
+	background-color: var(--color-bg);
+}
+
+.service-card__head {
+	display: flex;
+	align-items: center;
+	gap: var(--space-s);
 }
 
 /*
- * Icon and title share a row with the description spanning beneath, matching the
- * comp -- and matching the Our Values quadrants, which use the same treatment.
+ * The ring is a conic gradient, not a flat stroke: sampling round the comp's circle
+ * at 45° steps gives #65 52 93 at the top, #5E4E89 lower-left, fading to near the
+ * card colour at 45° and 225°. Two background-clip layers paint it through a
+ * transparent border so the circle keeps its radius.
  */
-.service-card {
-	display: grid;
-	grid-template-columns: auto 1fr;
-	align-items: center;
-	gap: var(--space-m) var(--space-s);
-	padding: var(--space-l);
-}
-
-.service-card__icon {
-	grid-row: 1;
+.service-card__icon,
+.ring-icon {
 	display: inline-flex;
 	align-items: center;
 	justify-content: center;
-	inline-size: 3rem;
-	block-size: 3rem;
-	border-radius: var(--radius-pill);
-	background-color: var(--color-bg);
-	color: var(--color-accent);
-	border: 1px solid var(--color-accent);
+	flex: 0 0 auto;
+	inline-size: 3.75rem;
+	block-size: 3.75rem;
+	border: 1px solid transparent;
+	border-radius: 50%;
+	background:
+		linear-gradient(var(--color-bg), var(--color-bg)) padding-box,
+		conic-gradient(from 45deg, #1A1A1A 0deg, #5E4E89 90deg, #3A3250 135deg, #26212F 180deg, #655293 270deg, #544579 315deg, #1A1A1A 360deg) border-box;
+	color: var(--color-accent-tint);
 }
 
 .service-card__title {
-	grid-row: 1;
 	margin: 0;
-	font-size: var(--step-body-lg);
-	font-weight: var(--weight-semibold);
+	font-size: clamp(1.125rem, 1.079rem + 0.19vw, 1.25rem);   /* 18 → 20 */
+	line-height: 1.5;
 }
 
 .service-card__text {
-	grid-column: 1 / -1;
 	margin: 0;
 	color: var(--color-text-muted);
-	font-size: var(--step-body-sm);
-	line-height: var(--leading-body);
+	font-size: var(--step-body-fluid);
+	line-height: var(--leading-compact);
 }
 
+/* Promo: surface fill with the wavy line-art showing through, same overlay as the hero. */
 .service-promo {
-	grid-column: span 1;
-	padding: var(--space-l);
-	justify-content: space-between;
-	gap: var(--space-l);
-	background-image: radial-gradient(circle at bottom right, var(--color-accent-pale) 0%, transparent 50%);
-	background-blend-mode: overlay;
+	position: relative;
+	display: flex;
+	flex-direction: column;
+	gap: 1.25rem;
+	padding: calc(2.5rem - 1px);
+	border: 1px solid var(--color-border);
+	border-radius: 0.75rem;
+	background-color: var(--color-surface);
+	isolation: isolate;
+	overflow: hidden;
+}
+
+.service-promo::before {
+	content: "";
+	position: absolute;
+	inset: 0;
+	z-index: -1;
+	background-image: url("../images/wavy.png");
+	background-size: cover;
+	background-position: center;
+	mix-blend-mode: screen;
+	opacity: 0.35;
+	pointer-events: none;
+}
+
+.service-promo__copy {
+	display: flex;
+	flex-direction: column;
+	gap: 1.25rem;
 }
 
 .service-promo__title {
-	margin: 0 0 var(--space-s);
-	font-size: var(--step-h4);
+	margin: 0;
+	font-size: clamp(1.25rem, 1.157rem + 0.38vw, 1.5rem);   /* 20 → 24 */
+	line-height: 1.5;
 }
 
 .service-promo__text {
 	margin: 0;
 	color: var(--color-text-muted);
-	font-size: var(--step-body-sm);
+	font-size: var(--step-body-fluid);
+	line-height: var(--leading-compact);
+}
+
+/* Stacked promo's button spans the card (390 and the split column both do this). */
+.service-promo__cta {
+	inline-size: 100%;
+}
+
+/* Split layout */
+.service-group__split {
+	display: grid;
+	grid-template-columns: 1fr;
+	gap: 1.25rem;
+}
+
+.service-group__aside .section-header {
+	margin-block-end: 2.5rem;   /* 40 from the lead to the stacked promo */
+}
+
+.service-group__panel {
+	display: grid;
+	grid-template-columns: 1fr;
+	gap: 0.625rem;
+	padding: 0.625rem;
+	border-radius: 0.75rem;
+	background-color: var(--color-surface);
+}
+
+@media (min-width: 48rem) {
+	.service-group__grid {
+		grid-template-columns: repeat(2, minmax(0, 1fr));
+	}
+
+	.service-group__panel {
+		grid-template-columns: repeat(2, minmax(0, 1fr));
+	}
 }
 
 @media (min-width: 64rem) {
-	.service-promo {
+	.service-group__grid {
+		grid-template-columns: repeat(3, minmax(0, 1fr));
+	}
+
+	.service-promo--wide {
 		grid-column: span 2;
 		flex-direction: row;
 		align-items: center;
+		justify-content: space-between;
+		gap: var(--space-l);
 	}
 
-	.service-promo > div {
-		max-inline-size: 42ch;
+	.service-promo--wide .service-promo__copy {
+		max-inline-size: 47.5rem;   /* 760: the comp's copy wraps inside ~760 of the 766 available */
+	}
+
+	.service-promo--wide .service-promo__cta {
+		inline-size: auto;
+		flex: 0 0 auto;
+	}
+
+	.service-group__split {
+		grid-template-columns: 25.8125rem minmax(0, 1fr);   /* 413 | 819, 48 between */
+		gap: 3rem;
+		align-items: start;
+	}
+
+	/* The panel's top lines up with the heading, not the sparkle marker above it. */
+	.service-group__panel {
+		margin-block-start: 2.5rem;
 	}
 }
 
@@ -3702,88 +4038,249 @@ hr {
    28. Components — contact page
    ========================================================================== */
 
-/*
- * The contact channel cards reuse the feature-strip shell, but their icons are SVGs
- * from the shared set rather than the pre-ringed PNG exports the home/services strip
- * uses -- so they need the ring drawn here. Scoped to this section only, so the
- * feature strip's own icons stay un-ringed and don't double up.
- */
-.contact-channels .feature-strip__icon {
-	color: var(--color-accent);
-	border: 1px solid var(--color-accent);
+/* Contact channels reuse the feature strip; the ring-icon class draws the ring the
+   pre-ringed PNGs bring with them on Home/Services. */
+.contact-channels .feature-strip__icon.ring-icon {
+	inline-size: 3.75rem;
+	block-size: 3.75rem;
 }
 
 .feature-strip__card--social {
 	cursor: default;
 }
 
+/* Three links in a row, 20px apart, as the comp's fourth card. */
 .feature-strip__social-links {
 	display: flex;
-	flex-direction: column;
-	gap: var(--space-2xs);
-	font-weight: var(--weight-regular);
-	font-size: var(--step-body-sm);
+	flex-wrap: wrap;
+	justify-content: center;
+	gap: 0.75rem 1rem;
 }
 
 .feature-strip__social-links a {
 	color: var(--color-text);
-	text-decoration: underline;
+	text-decoration: none;
 }
 
 .feature-strip__social-links a:hover {
 	color: var(--color-accent-tint);
+	text-decoration: underline;
 }
 
 /* --- Office filter ---------------------------------------------------------- */
 
+/*
+ * A #1A1A1A tray, 10px padding, holding three 124x49 buttons 10px apart; the active
+ * one drops to the page colour with a visible border. Measured on the 1440 Contact
+ * comp (tray 80–493 x 1855–1924).
+ */
 .office-filter {
-	display: inline-flex;
-	gap: var(--space-3xs);
-	padding: var(--space-3xs);
-	margin-block-end: var(--space-l);
+	display: flex;
+	gap: 0.625rem;
+	padding: 0.625rem;
+	margin-block-end: 2.5rem;
 	background-color: var(--color-surface);
-	border: 1px solid var(--color-border);
-	border-radius: var(--radius-pill);
+	border-radius: 0.75rem;
+}
+
+@media (min-width: 48rem) {
+	.office-filter {
+		display: inline-flex;
+	}
+
+	.office-filter__btn {
+		flex: 0 0 auto;
+		min-inline-size: 7.75rem;
+		padding-inline: var(--space-m);
+	}
 }
 
 .office-filter__btn {
-	padding: var(--space-2xs) var(--space-m);
-	border-radius: var(--radius-pill);
-	color: var(--color-text-muted);
+	flex: 1 1 0;
+	min-inline-size: 0;
+	padding: calc(0.875rem - 1px) var(--space-s);
+	border: 1px solid transparent;
+	border-radius: var(--radius-button);
+	color: var(--color-text);
 	font-size: var(--step-body-sm);
 	font-weight: var(--weight-medium);
+	line-height: 1.5;
+	transition: background-color var(--transition-fast), border-color var(--transition-fast);
+}
+
+.office-filter__btn:hover {
+	border-color: var(--color-border);
 }
 
 .office-filter__btn.is-active {
 	background-color: var(--color-bg);
-	color: var(--color-text);
+	border-color: var(--color-border);
+}
+
+/* --- Office card ----------------------------------------------------------- */
+
+/*
+ * 631 wide, 40px padding, 12px radius. Label 14 / address 24 / 16px copy, then a row
+ * of three contact pills 30px below and a full-width Get Direction 30px under those.
+ */
+.office-grid {
+	gap: 1.25rem;
 }
 
 .office-card {
-	padding: var(--space-l);
-	gap: var(--space-2xs);
+	display: flex;
+	flex-direction: column;
+	padding: calc(2.5rem - 1px);
+	border: 1px solid var(--color-border);
+	border-radius: 0.75rem;
+	background-color: var(--color-bg);
 }
 
 .office-card__label {
-	margin: 0;
-	color: var(--color-text-muted);
+	margin: 0 0 0.375rem;
 	font-size: var(--step-body-sm);
+	line-height: var(--leading-compact);
 }
 
 .office-card__address {
-	margin: 0;
-	font-size: var(--step-h4);
+	margin: 0 0 var(--space-xs);
+	font-size: clamp(1.25rem, 1.157rem + 0.38vw, 1.5rem);   /* 20 → 24 */
+	line-height: 1.5;
 }
 
 .office-card__text {
-	margin: var(--space-xs) 0 0;
+	margin: 0;
 	color: var(--color-text-muted);
+	font-size: var(--step-body-fluid);
+	line-height: var(--leading-compact);
+}
+
+.office-card__meta {
+	display: flex;
+	flex-wrap: wrap;
+	gap: 0.5rem;
+	margin: 1.875rem 0 0;
+	padding: 0;
+	list-style: none;
+}
+
+.office-card__pill {
+	gap: 0.5rem;
+	block-size: 2.5625rem;   /* 41px */
+	padding-inline: calc(1.25rem - 1px);
+	border: 1px solid var(--color-border);
+	background-color: var(--color-surface);
+}
+
+.office-card__pill .icon {
+	color: var(--color-text);
+}
+
+.office-card__cta {
+	inline-size: 100%;
+	margin-block-start: 1.875rem;
 }
 
 .office-empty {
 	color: var(--color-text-muted);
 	text-align: center;
 	padding-block: var(--space-l);
+}
+
+/* --- Gallery panel --------------------------------------------------------- */
+
+/*
+ * 1280 x 775 framed panel, surface fill with the wavy line-art, 60px padding, two
+ * 570px columns 20px apart with 20px between the photos; the heading block sits at
+ * the foot of the left column under its two photos. Photo heights are the comp's
+ * (192 / 191 / 220) and scale with the column on narrower screens.
+ */
+.contact-gallery {
+	position: relative;
+	display: grid;
+	grid-template-columns: 1fr;
+	gap: 1.25rem;
+	padding: var(--space-m);
+	border: 1px solid var(--color-border);
+	border-radius: 0.75rem;
+	background-color: var(--color-surface);
+	isolation: isolate;
+	overflow: hidden;
+}
+
+.contact-gallery::before {
+	content: "";
+	position: absolute;
+	inset: 0;
+	z-index: -1;
+	background-image: url("../images/wavy.png");
+	background-size: cover;
+	background-position: center;
+	mix-blend-mode: screen;
+	opacity: 0.35;
+	pointer-events: none;
+}
+
+.contact-gallery__col {
+	display: flex;
+	flex-direction: column;
+	gap: 1.25rem;
+	min-inline-size: 0;
+}
+
+.contact-gallery__pair {
+	display: grid;
+	grid-template-columns: repeat(2, minmax(0, 1fr));
+	gap: 1.25rem;
+}
+
+.contact-gallery__img {
+	display: block;
+	inline-size: 100%;
+	block-size: auto;
+	aspect-ratio: 570 / 192;
+	object-fit: cover;
+	border-radius: 0.625rem;
+}
+
+.contact-gallery__img--meeting-table,
+.contact-gallery__img--team-a,
+.contact-gallery__img--team-b {
+	aspect-ratio: 570 / 191;
+}
+
+.contact-gallery__img--team-a,
+.contact-gallery__img--team-b {
+	aspect-ratio: 275 / 191;
+}
+
+.contact-gallery__img--handshake {
+	aspect-ratio: 570 / 220;
+}
+
+.contact-gallery__copy {
+	margin-block-start: auto;
+	padding-block-start: var(--space-m);
+}
+
+.contact-gallery__heading {
+	margin: 0;
+	font-size: clamp(1.75rem, 1.471rem + 1.143vw, 2.5rem);   /* 28 → 40 */
+	line-height: 1.5;
+}
+
+.contact-gallery__lead {
+	margin: var(--space-2xs) 0 0;
+	color: var(--color-text-muted);
+	font-size: var(--step-body-fluid);
+	line-height: var(--leading-compact);
+}
+
+@media (min-width: 64rem) {
+	.contact-gallery {
+		grid-template-columns: repeat(2, minmax(0, 1fr));
+		padding: calc(3.75rem - 1px);
+	}
 }
 
 /* ==========================================================================

@@ -22,6 +22,7 @@ while ( have_posts() ) :
 	get_template_part( 'template-parts/sections/contact-channels' );
 	get_template_part( 'template-parts/sections/contact-form' );
 	get_template_part( 'template-parts/sections/office-locations' );
+	get_template_part( 'template-parts/sections/contact-gallery' );
 
 endwhile;
 

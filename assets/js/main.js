@@ -635,6 +635,92 @@
 	}
 
 	/* =====================================================================
+	 * 7. Property gallery -- thumbnails drive the two large frames
+	 * ===================================================================== */
+
+	/**
+	 * The markup is complete without this: thumbnails link to full-size files and the
+	 * two frames show the first pair. This adds the comp's behaviour on top -- click a
+	 * thumbnail (or the pager) and the frames swap to that pair -- by copying the
+	 * thumbnail's full-size URL into the frame images, so there is no second list of
+	 * sources to keep in sync with the PHP.
+	 *
+	 * @param {Element} root A [data-gallery] element.
+	 */
+	function initGallery( root ) {
+		var thumbs = Array.prototype.slice.call( root.querySelectorAll( '[data-gallery-thumb]' ) );
+		var frames = Array.prototype.slice.call( root.querySelectorAll( '[data-gallery-frame] img' ) );
+		var pager = root.querySelector( '[data-gallery-pager]' );
+		var dots = Array.prototype.slice.call( root.querySelectorAll( '[data-gallery-dot]' ) );
+		var status = root.querySelector( '[data-gallery-status]' );
+		var total = thumbs.length;
+		var start = 0;
+
+		if ( total < 2 || frames.length < 2 ) {
+			return;
+		}
+
+		function srcOf( thumb ) {
+			return thumb.getAttribute( 'href' );
+		}
+
+		function show( index ) {
+			// Keep the pair in range: the last pair may be (n-2, n-1), never (n-1, n).
+			start = Math.max( 0, Math.min( index, total - 2 ) );
+
+			frames[ 0 ].src = srcOf( thumbs[ start ] );
+			frames[ 0 ].removeAttribute( 'srcset' );
+			frames[ 1 ].src = srcOf( thumbs[ start + 1 ] );
+			frames[ 1 ].removeAttribute( 'srcset' );
+
+			thumbs.forEach( function ( thumb, i ) {
+				thumb.classList.toggle( 'is-current', i === start || i === start + 1 );
+			} );
+
+			var pair = Math.floor( start / 2 );
+			dots.forEach( function ( dot, i ) {
+				dot.classList.toggle( 'is-active', i === pair );
+			} );
+
+			if ( status ) {
+				status.textContent = 'Showing photos ' + ( start + 1 ) + ' and ' + ( start + 2 ) + ' of ' + total;
+			}
+		}
+
+		thumbs.forEach( function ( thumb, i ) {
+			thumb.addEventListener( 'click', function ( event ) {
+				// A modified click (cmd/ctrl/middle) keeps the native "open full size" link.
+				if ( event.metaKey || event.ctrlKey || event.shiftKey || event.button !== 0 ) {
+					return;
+				}
+				event.preventDefault();
+				show( i );
+			} );
+		} );
+
+		if ( pager ) {
+			pager.removeAttribute( 'hidden' );
+			var prev = pager.querySelector( '[data-gallery-prev]' );
+			var next = pager.querySelector( '[data-gallery-next]' );
+
+			if ( prev ) {
+				prev.addEventListener( 'click', function () {
+					show( start - 2 );
+				} );
+			}
+			if ( next ) {
+				next.addEventListener( 'click', function () {
+					show( start + 2 );
+				} );
+			}
+		}
+	}
+
+	function initGalleries() {
+		Array.prototype.forEach.call( document.querySelectorAll( '[data-gallery]' ), initGallery );
+	}
+
+	/* =====================================================================
 	 * Boot
 	 * ===================================================================== */
 
@@ -645,6 +731,7 @@
 		initCarousels();
 		initOfficeFilter();
 		initForms();
+		initGalleries();
 	}
 
 	// The script is deferred, so the DOM is parsed; the guard covers a stray sync load.

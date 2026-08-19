@@ -52,10 +52,36 @@ $estatein_row = function ( $label, $value, $descriptor = '' ) {
 	?>
 	<div class="pricing-row">
 		<span class="pricing-row__label"><?php echo esc_html( $label ); ?></span>
-		<span class="pricing-row__value"><?php echo esc_html( $value ); ?></span>
-		<?php if ( $descriptor ) : ?>
-			<span class="pill pricing-row__descriptor"><?php echo esc_html( $descriptor ); ?></span>
-		<?php endif; ?>
+		<span class="pricing-row__figure">
+			<span class="pricing-row__value"><?php echo esc_html( $value ); ?></span>
+			<?php if ( $descriptor ) : ?>
+				<span class="pill pricing-row__descriptor"><?php echo esc_html( $descriptor ); ?></span>
+			<?php endif; ?>
+		</span>
+	</div>
+	<?php
+};
+
+/**
+ * Panel heading row: title on the left, a Learn More on the right, rule beneath. The
+ * button goes to the enquiry form on this page -- the comp's "Learn More" has no
+ * destination of its own, and asking is the action it implies.
+ *
+ * @param string $title Panel title.
+ */
+$estatein_head = function ( $title ) {
+	?>
+	<div class="pricing-panel__head">
+		<h3><?php echo esc_html( $title ); ?></h3>
+		<?php
+		estatein_button(
+			array(
+				'label'   => __( 'Learn More', 'estatein' ),
+				'url'     => '#enquiry-form',
+				'variant' => 'secondary',
+			)
+		);
+		?>
 	</div>
 	<?php
 };
@@ -90,10 +116,8 @@ $estatein_row = function ( $label, $value, $descriptor = '' ) {
 			</div>
 
 			<div class="pricing-panels">
-				<div class="card pricing-panel">
-					<div class="pricing-panel__head">
-						<h3><?php esc_html_e( 'Additional Fees', 'estatein' ); ?></h3>
-					</div>
+				<div class="pricing-panel">
+					<?php $estatein_head( __( 'Additional Fees', 'estatein' ) ); ?>
 					<div class="pricing-panel__body">
 						<?php
 						$estatein_row( __( 'Property Transfer Tax', 'estatein' ), estatein_format_price( $estatein_transfer_tax ), __( 'Based on the sale price and local regulations', 'estatein' ) );
@@ -105,11 +129,9 @@ $estatein_row = function ( $label, $value, $descriptor = '' ) {
 					</div>
 				</div>
 
-				<div class="card pricing-panel">
-					<div class="pricing-panel__head">
-						<h3><?php esc_html_e( 'Monthly Costs', 'estatein' ); ?></h3>
-					</div>
-					<div class="pricing-panel__body">
+				<div class="pricing-panel">
+					<?php $estatein_head( __( 'Monthly Costs', 'estatein' ) ); ?>
+					<div class="pricing-panel__body pricing-panel__body--single">
 						<?php
 						$estatein_row( __( 'Property Taxes', 'estatein' ), estatein_format_price( $estatein_monthly_tax ), __( 'Approximate monthly property tax based on the sale price and local rates', 'estatein' ) );
 						$estatein_row( __( "Homeowners' Association Fee", 'estatein' ), estatein_format_price( $estatein_hoa_fee ), __( 'Monthly fee for common area maintenance and security', 'estatein' ) );
@@ -117,10 +139,8 @@ $estatein_row = function ( $label, $value, $descriptor = '' ) {
 					</div>
 				</div>
 
-				<div class="card pricing-panel">
-					<div class="pricing-panel__head">
-						<h3><?php esc_html_e( 'Total Initial Costs', 'estatein' ); ?></h3>
-					</div>
+				<div class="pricing-panel">
+					<?php $estatein_head( __( 'Total Initial Costs', 'estatein' ) ); ?>
 					<div class="pricing-panel__body">
 						<?php
 						$estatein_row( __( 'Listing Price', 'estatein' ), estatein_format_price( $estatein_price ) );
@@ -131,10 +151,8 @@ $estatein_row = function ( $label, $value, $descriptor = '' ) {
 					</div>
 				</div>
 
-				<div class="card pricing-panel">
-					<div class="pricing-panel__head">
-						<h3><?php esc_html_e( 'Monthly Expenses', 'estatein' ); ?></h3>
-					</div>
+				<div class="pricing-panel">
+					<?php $estatein_head( __( 'Monthly Expenses', 'estatein' ) ); ?>
 					<div class="pricing-panel__body">
 						<?php
 						$estatein_row( __( 'Property Taxes', 'estatein' ), estatein_format_price( $estatein_monthly_tax ) );

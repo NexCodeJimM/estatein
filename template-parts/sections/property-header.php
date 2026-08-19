@@ -18,7 +18,7 @@ $estatein_price    = function_exists( 'get_field' ) ? get_field( 'price', $estat
 		<div class="property-header__title-group">
 			<h1 class="property-header__title"><?php the_title(); ?></h1>
 			<?php if ( $estatein_address ) : ?>
-				<span class="pill property-header__location">
+				<span class="property-header__location">
 					<?php estatein_icon( 'pin', array( 'size' => 16 ) ); ?>
 					<?php echo esc_html( $estatein_address ); ?>
 				</span>

@@ -29,6 +29,7 @@ while ( have_posts() ) :
 			'heading'           => sprintf( __( 'Inquire About %s', 'estatein' ), get_the_title() ),
 			'lead'              => __( 'Interested in this property? Fill out the form below, and our real estate experts will get back to you with more details, including scheduling a viewing and answering any questions you may have.', 'estatein' ),
 			'selected_property' => $estatein_selected_label,
+			'layout'            => 'split',
 		)
 	);
 
