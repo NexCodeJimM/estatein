@@ -2,7 +2,7 @@
 /**
  * Properties archive.
  *
- * This IS the design's "Properties" page -- hero, search, category cards, grid and
+ * This IS the design's "Properties" page -- hero, search, listings carousel and
  * enquiry form all live here rather than on a separate static page, so there is one
  * canonical URL for "browse properties" instead of two competing for the same slug
  * (see inc/post-types.php for why the CPT archive owns /properties/).
@@ -17,31 +17,42 @@ if ( ! defined( 'ABSPATH' ) ) {
 get_header();
 
 get_template_part( 'template-parts/sections/properties-hero' );
-get_template_part( 'template-parts/sections/property-categories' );
 ?>
 
 <section class="section section--tight" aria-labelledby="property-grid-heading">
 	<div class="container">
-		<h2 class="visually-hidden" id="property-grid-heading"><?php esc_html_e( 'Property Listings', 'estatein' ); ?></h2>
+		<?php
+		/*
+		 * "Discover a World of Possibilities" heads the listings themselves on the comp
+		 * -- there is no separate row of category cards -- so the section header sits
+		 * directly over the carousel, and the category copy ("Coastal Escapes - Where
+		 * Waves Beckon") is each card's tag instead.
+		 */
+		get_template_part(
+			'template-parts/global/section-header',
+			null,
+			array(
+				'id'      => 'property-grid-heading',
+				'heading' => __( 'Discover a World of Possibilities', 'estatein' ),
+				'lead'    => __( 'Our portfolio of properties is as diverse as your dreams. Explore the following categories to find the perfect property that resonates with your vision of home', 'estatein' ),
+			)
+		);
+		?>
 
 		<?php if ( have_posts() ) : ?>
 
-			<div class="grid grid--3">
-				<?php
-				while ( have_posts() ) :
-					the_post();
-					get_template_part( 'template-parts/cards/property-card', null, array( 'variant' => 'tag' ) );
-				endwhile;
-				?>
-			</div>
-
 			<?php
-			the_posts_pagination(
+			estatein_carousel_open( array( 'id' => 'property-archive-carousel' ) );
+
+			while ( have_posts() ) :
+				the_post();
+				get_template_part( 'template-parts/cards/property-card', null, array( 'variant' => 'tag' ) );
+			endwhile;
+
+			estatein_carousel_close(
 				array(
-					'mid_size'           => 1,
-					'prev_text'          => estatein_get_icon( 'arrow-right', array( 'size' => 18, 'class' => 'pagination__prev-icon' ) ),
-					'next_text'          => estatein_get_icon( 'arrow-right', array( 'size' => 18 ) ),
-					'screen_reader_text' => esc_html__( 'Properties navigation', 'estatein' ),
+					'total'    => (int) $wp_query->post_count,
+					'per_page' => 3,
 				)
 			);
 			?>

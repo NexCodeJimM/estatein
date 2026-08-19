@@ -109,6 +109,34 @@ function estatein_icon_registry() {
 			'path' => '<path fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round" d="M14.6 3 4.8 13.4h6.1L9.4 21l9.8-10.4h-6.1Z"/>',
 		),
 
+		/* Properties search bar: magnifier on the Find Property button, chevron on the
+		   filter selects, and the three filter glyphs the shared set did not already
+		   have (Pricing Range / Property Size / Build Year). */
+		'search' => array(
+			'path' => '<circle cx="11" cy="11" r="6.5" fill="none" stroke="currentColor" stroke-width="2"/><path fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" d="m16 16 4.5 4.5"/>',
+		),
+
+		'chevron-down' => array(
+			'path' => '<path fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" d="m6 9 6 6 6-6"/>',
+		),
+
+		'money' => array(
+			'path' => '<rect x="2.5" y="6" width="19" height="12" rx="1.5" fill="none" stroke="currentColor" stroke-width="1.7"/><circle cx="12" cy="12" r="2.75" fill="none" stroke="currentColor" stroke-width="1.7"/><path fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" d="M6 12h.01M18 12h.01"/>',
+		),
+
+		'cube' => array(
+			'path' => '<path fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round" d="M12 2.8 20 7v10l-8 4.2L4 17V7Z"/><path fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round" d="m4 7 8 4.2L20 7M12 11.2v10"/>',
+		),
+
+		'calendar' => array(
+			'path' => '<rect x="3.5" y="5" width="17" height="15.5" rx="2" fill="none" stroke="currentColor" stroke-width="1.7"/><path fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" d="M3.5 9.5h17M8 3v3.5M16 3v3.5"/>',
+		),
+
+		/* Handset, for the enquiry form's "Preferred Contact Method" phone option. */
+		'phone' => array(
+			'path' => '<path fill="currentColor" d="M6.6 3.2c.5-.2 1 0 1.3.4l1.9 2.9c.3.5.2 1.1-.2 1.5L8.3 9.3a12 12 0 0 0 6.4 6.4l1.3-1.3c.4-.4 1-.5 1.5-.2l2.9 1.9c.4.3.6.8.4 1.3l-.9 2.4c-.2.5-.7.9-1.2.9A17 17 0 0 1 3.3 5.3c0-.5.4-1 .9-1.2Z"/>',
+		),
+
 		'star' => array(
 			'path' => '<path fill="currentColor" d="m12 2 2.9 6.6 7.1.7-5.4 4.8 1.6 7-6.2-3.7-6.2 3.7 1.6-7-5.4-4.8 7.1-.7Z"/>',
 		),

@@ -20,6 +20,16 @@ $estatein_query = new WP_Query(
 		'post_type'      => 'property',
 		'posts_per_page' => 60,
 		'no_found_rows'  => false,
+		/*
+		 * Order attribute first, newest after: the design leads with its three named
+		 * listings (Seaside Serenity Villa, Metropolitan Haven, Rustic Retreat Cottage),
+		 * and an editor should be able to pin whatever replaces them without having to
+		 * re-date posts. Everything left at the default order falls back to recency.
+		 */
+		'orderby'        => array(
+			'menu_order' => 'ASC',
+			'date'       => 'DESC',
+		),
 	)
 );
 

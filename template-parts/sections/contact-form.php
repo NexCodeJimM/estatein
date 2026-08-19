@@ -2,10 +2,9 @@
 /**
  * Contact page — "Let's Connect" form.
  *
- * MARKUP ONLY, same as property-enquiry-form.php: Phase 4 builds the one shared,
- * secure submission pipeline (nonce, honeypot, validation, `enquiry` CPT, wp_mail,
- * aria-live status, fetch() progressive enhancement) both forms plug into, rather than
- * wiring this in isolation now.
+ * Same pipeline as the property enquiry form (inc/forms.php), different field set.
+ * Option lists live beside the field definitions in inc/forms.php so the values the
+ * template offers and the values the handler accepts can never drift apart.
  *
  * @package Estatein
  */
@@ -14,21 +13,16 @@ if ( ! defined( 'ABSPATH' ) ) {
 	exit;
 }
 
-$estatein_inquiry_types = array(
-	'buying'    => __( 'Buying a Property', 'estatein' ),
-	'selling'   => __( 'Selling a Property', 'estatein' ),
-	'renting'   => __( 'Renting a Property', 'estatein' ),
-	'management' => __( 'Property Management', 'estatein' ),
-	'other'     => __( 'Something Else', 'estatein' ),
-);
+$estatein_inquiry_types    = estatein_get_contact_inquiry_types();
+$estatein_referral_sources = estatein_get_contact_referral_sources();
 
-$estatein_referral_sources = array(
-	'search'   => __( 'Search Engine', 'estatein' ),
-	'social'   => __( 'Social Media', 'estatein' ),
-	'referral' => __( 'Friend or Family Referral', 'estatein' ),
-	'ad'       => __( 'Advertisement', 'estatein' ),
-	'other'    => __( 'Other', 'estatein' ),
-);
+$estatein_result = estatein_get_form_result();
+$estatein_v      = static function ( $key ) use ( $estatein_result ) {
+	return estatein_form_value( $key, $estatein_result );
+};
+$estatein_invalid = static function ( $key ) use ( $estatein_result ) {
+	return ( $estatein_result && ! empty( $estatein_result['errors'][ $key ] ) ) ? ' aria-invalid="true"' : '';
+};
 ?>
 <section class="section section--tight" aria-labelledby="contact-form-heading" id="contact-form">
 	<div class="container">
@@ -44,57 +38,74 @@ $estatein_referral_sources = array(
 		);
 		?>
 
-		<form class="card enquiry__form" method="post" action="">
-			<div class="form-grid">
+		<form class="enquiry__form" id="contact-form-form" method="post" action="<?php echo esc_url( admin_url( 'admin-post.php' ) ); ?>" novalidate data-form>
+			<?php
+			estatein_form_hidden_fields( 'contact' );
+			estatein_form_status( $estatein_result );
+			?>
+
+			<div class="form-grid form-grid--3">
 				<div class="form-field">
 					<label for="contact-first-name"><?php esc_html_e( 'First Name', 'estatein' ); ?></label>
-					<input type="text" id="contact-first-name" name="first_name" autocomplete="given-name" placeholder="<?php esc_attr_e( 'Enter First Name', 'estatein' ); ?>" required>
+					<input type="text" id="contact-first-name" name="first_name" autocomplete="given-name" placeholder="<?php esc_attr_e( 'Enter First Name', 'estatein' ); ?>" value="<?php echo esc_attr( $estatein_v( 'first_name' ) ); ?>" required aria-describedby="contact-first-name-error"<?php echo $estatein_invalid( 'first_name' ); // phpcs:ignore WordPress.Security.EscapingOutput.OutputNotEscaped -- Static attribute string. ?>>
+					<?php estatein_form_error( 'first_name', 'contact-first-name', $estatein_result ); ?>
 				</div>
 
 				<div class="form-field">
 					<label for="contact-last-name"><?php esc_html_e( 'Last Name', 'estatein' ); ?></label>
-					<input type="text" id="contact-last-name" name="last_name" autocomplete="family-name" placeholder="<?php esc_attr_e( 'Enter Last Name', 'estatein' ); ?>" required>
+					<input type="text" id="contact-last-name" name="last_name" autocomplete="family-name" placeholder="<?php esc_attr_e( 'Enter Last Name', 'estatein' ); ?>" value="<?php echo esc_attr( $estatein_v( 'last_name' ) ); ?>" required aria-describedby="contact-last-name-error"<?php echo $estatein_invalid( 'last_name' ); // phpcs:ignore WordPress.Security.EscapingOutput.OutputNotEscaped -- Static attribute string. ?>>
+					<?php estatein_form_error( 'last_name', 'contact-last-name', $estatein_result ); ?>
 				</div>
 
 				<div class="form-field">
 					<label for="contact-email"><?php esc_html_e( 'Email', 'estatein' ); ?></label>
-					<input type="email" id="contact-email" name="email" autocomplete="email" placeholder="<?php esc_attr_e( 'Enter your Email', 'estatein' ); ?>" required>
+					<input type="email" id="contact-email" name="email" autocomplete="email" placeholder="<?php esc_attr_e( 'Enter your Email', 'estatein' ); ?>" value="<?php echo esc_attr( $estatein_v( 'email' ) ); ?>" required aria-describedby="contact-email-error"<?php echo $estatein_invalid( 'email' ); // phpcs:ignore WordPress.Security.EscapingOutput.OutputNotEscaped -- Static attribute string. ?>>
+					<?php estatein_form_error( 'email', 'contact-email', $estatein_result ); ?>
 				</div>
 
 				<div class="form-field">
 					<label for="contact-phone"><?php esc_html_e( 'Phone', 'estatein' ); ?></label>
-					<input type="tel" id="contact-phone" name="phone" autocomplete="tel" placeholder="<?php esc_attr_e( 'Enter Phone Number', 'estatein' ); ?>">
+					<input type="tel" id="contact-phone" name="phone" autocomplete="tel" placeholder="<?php esc_attr_e( 'Enter Phone Number', 'estatein' ); ?>" value="<?php echo esc_attr( $estatein_v( 'phone' ) ); ?>" aria-describedby="contact-phone-error">
+					<?php estatein_form_error( 'phone', 'contact-phone', $estatein_result ); ?>
 				</div>
 
 				<div class="form-field">
 					<label for="contact-inquiry-type"><?php esc_html_e( 'Inquiry Type', 'estatein' ); ?></label>
-					<select id="contact-inquiry-type" name="inquiry_type">
-						<option value=""><?php esc_html_e( 'Select Inquiry Type', 'estatein' ); ?></option>
-						<?php foreach ( $estatein_inquiry_types as $estatein_value => $estatein_label ) : ?>
-							<option value="<?php echo esc_attr( $estatein_value ); ?>"><?php echo esc_html( $estatein_label ); ?></option>
-						<?php endforeach; ?>
-					</select>
+					<span class="form-select">
+						<select id="contact-inquiry-type" name="inquiry_type">
+							<option value=""><?php esc_html_e( 'Select Inquiry Type', 'estatein' ); ?></option>
+							<?php foreach ( $estatein_inquiry_types as $estatein_value => $estatein_label ) : ?>
+								<option value="<?php echo esc_attr( $estatein_value ); ?>" <?php selected( $estatein_v( 'inquiry_type' ), $estatein_value ); ?>><?php echo esc_html( $estatein_label ); ?></option>
+							<?php endforeach; ?>
+						</select>
+						<?php estatein_icon( 'chevron-down', array( 'size' => 16, 'class' => 'form-select__chevron' ) ); ?>
+					</span>
 				</div>
 
 				<div class="form-field">
 					<label for="contact-referral"><?php esc_html_e( 'How Did You Hear About Us?', 'estatein' ); ?></label>
-					<select id="contact-referral" name="referral_source">
-						<option value=""><?php esc_html_e( 'Select', 'estatein' ); ?></option>
-						<?php foreach ( $estatein_referral_sources as $estatein_value => $estatein_label ) : ?>
-							<option value="<?php echo esc_attr( $estatein_value ); ?>"><?php echo esc_html( $estatein_label ); ?></option>
-						<?php endforeach; ?>
-					</select>
+					<span class="form-select">
+						<select id="contact-referral" name="referral_source">
+							<option value=""><?php esc_html_e( 'Select', 'estatein' ); ?></option>
+							<?php foreach ( $estatein_referral_sources as $estatein_value => $estatein_label ) : ?>
+								<option value="<?php echo esc_attr( $estatein_value ); ?>" <?php selected( $estatein_v( 'referral_source' ), $estatein_value ); ?>><?php echo esc_html( $estatein_label ); ?></option>
+							<?php endforeach; ?>
+						</select>
+						<?php estatein_icon( 'chevron-down', array( 'size' => 16, 'class' => 'form-select__chevron' ) ); ?>
+					</span>
 				</div>
 
 				<div class="form-field form-field--full">
 					<label for="contact-message"><?php esc_html_e( 'Message', 'estatein' ); ?></label>
-					<textarea id="contact-message" name="message" rows="5" placeholder="<?php esc_attr_e( 'Enter your Message here..', 'estatein' ); ?>"></textarea>
+					<textarea id="contact-message" name="message" rows="4" placeholder="<?php esc_attr_e( 'Enter your Message here..', 'estatein' ); ?>" aria-describedby="contact-message-error"><?php echo esc_textarea( $estatein_v( 'message' ) ); ?></textarea>
+					<?php estatein_form_error( 'message', 'contact-message', $estatein_result ); ?>
 				</div>
 			</div>
 
 			<div class="form-footer">
+				<div class="form-consent-wrap">
 				<label class="form-consent">
-					<input type="checkbox" name="consent" required>
+					<input type="checkbox" name="consent" value="1" <?php checked( $estatein_v( 'consent' ), '1' ); ?> required aria-describedby="contact-consent-error"<?php echo $estatein_invalid( 'consent' ); // phpcs:ignore WordPress.Security.EscapingOutput.OutputNotEscaped ?>>
 					<span>
 						<?php
 						printf(
@@ -106,6 +117,8 @@ $estatein_referral_sources = array(
 						?>
 					</span>
 				</label>
+				<?php estatein_form_error( 'consent', 'contact-consent', $estatein_result ); ?>
+				</div>
 
 				<?php
 				estatein_button(
@@ -113,6 +126,7 @@ $estatein_referral_sources = array(
 						'label'   => __( 'Send Your Message', 'estatein' ),
 						'variant' => 'primary',
 						'type'    => 'submit',
+						'class'   => 'form-submit',
 					)
 				);
 				?>

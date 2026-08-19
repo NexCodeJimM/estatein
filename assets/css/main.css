@@ -972,29 +972,42 @@ hr {
 	background-color: var(--color-bg);
 }
 
+/*
+ * Measured on the Properties comp: a 258px band (rule to rule) with 60px padding, a
+ * one-line 40px title, 8px, a 16px lead wrapping inside ~960px, and the 49px button
+ * centred on the band's height at the far right. The 390 export stacks the button
+ * full-width under the copy.
+ */
 .cta-band__inner {
 	display: flex;
 	flex-direction: column;
-	align-items: flex-start;
+	align-items: stretch;
 	gap: var(--space-l);
-	padding-block: var(--space-section);
+	padding-block: 3.125rem;   /* 50 → 60 */
 }
 
 .cta-band__content {
 	display: flex;
 	flex-direction: column;
-	gap: var(--space-m);
-	max-inline-size: 62ch;
+	gap: var(--space-2xs);
+	max-inline-size: 60rem;
 }
 
 .cta-band__title {
 	margin: 0;
+	font-size: clamp(1.75rem, 1.471rem + 1.143vw, 2.5rem);   /* 28 → 40 */
+	line-height: 1.5;
 }
 
 .cta-band__text {
 	margin: 0;
 	color: var(--color-text-muted);
-	font-size: var(--step-body-lg);
+	font-size: var(--step-body-fluid);
+	line-height: var(--leading-compact);
+}
+
+.cta-band__action .btn {
+	inline-size: 100%;
 }
 
 @media (min-width: 64rem) {
@@ -1003,10 +1016,15 @@ hr {
 		align-items: center;
 		justify-content: space-between;
 		gap: var(--space-3xl);
+		padding-block: 3.75rem;
 	}
 
 	.cta-band__action {
 		flex: 0 0 auto;
+	}
+
+	.cta-band__action .btn {
+		inline-size: auto;
 	}
 }
 
@@ -1292,10 +1310,44 @@ hr {
 
 /* --- Property card ---------------------------------------------------- */
 
+/*
+ * One card, both variants, measured on the Home (spec) and Properties (tag) comps at
+ * 1440 and 390. The two pages agree on every shared number:
+ *
+ *   card 413 wide, 1px border, 12px radius, padding 30 (20 at 390)
+ *   image full content width, 250 tall (211 at 390), 10px radius
+ *   24 → tag pill 33 tall → 16 → title 20/1.5 (18 at 390) → 4 → excerpt 16/1.5 (14)
+ *   24 → spec pills 33 tall (Home) → 24 → footer: price block, 32 gap, button filling
+ *   the rest of the row
+ *
+ * The sums close on both: 30+250+24+33+16+30+4+48+24+51+30 = 540 (Properties, 869–1408)
+ * and 30+250+24+30+4+48+24+33+24+51+30 = 548 (Home, 1223–1771, 1px out).
+ */
+.property-card {
+	--property-pad: calc(1.25rem - 1px);           /* 20 → 30, minus the inside stroke */
+	--property-image: clamp(13.1875rem, 12.32rem + 3.714vw, 15.625rem);   /* 211 → 250 */
+
+	display: flex;
+	flex-direction: column;
+	padding: var(--property-pad);
+	border: 1px solid var(--color-border);
+	border-radius: 0.75rem;
+	background-color: var(--color-bg);
+}
+
+@media (min-width: 64rem) {
+	.property-card {
+		--property-pad: calc(1.875rem - 1px);
+	}
+}
+
 .property-card__media {
 	display: block;
-	aspect-ratio: 4 / 3;
-	background-color: var(--color-bg);
+	block-size: var(--property-image);
+	margin-block-end: var(--space-m);
+	border-radius: 0.625rem;   /* 10px */
+	overflow: hidden;
+	background-color: var(--color-surface);
 }
 
 .property-card__media img {
@@ -1317,9 +1369,21 @@ hr {
 	display: flex;
 	flex-direction: column;
 	align-items: flex-start;
-	gap: var(--space-s);
-	padding: var(--space-m);
-	flex: 1 1 auto; /* Fill the card so the footer can be pushed to the bottom. */
+	flex: 1 1 auto;   /* Fill the card so the footer can be pushed to the bottom. */
+}
+
+/* Tag and spec pills share one shape: 33px tall, surface fill, 1px border, 14px text. */
+.property-card__tag,
+.property-card__spec {
+	block-size: 2.0625rem;
+	padding-inline: calc(0.75rem - 1px);
+	border: 1px solid var(--color-border);
+	background-color: var(--color-surface);
+	font-size: var(--step-body-sm);
+}
+
+.property-card__tag {
+	margin-block-end: var(--space-s);
 }
 
 /*
@@ -1329,8 +1393,9 @@ hr {
  * its neighbours.
  */
 .property-card__title {
-	margin: 0;
-	font-size: var(--step-h4);
+	margin: 0 0 var(--space-3xs);
+	font-size: clamp(1.125rem, 1.079rem + 0.19vw, 1.25rem);   /* 18 → 20 */
+	line-height: 1.5;
 	display: -webkit-box;
 	-webkit-line-clamp: 1;
 	line-clamp: 1;
@@ -1355,7 +1420,7 @@ hr {
 .property-card__excerpt {
 	margin: 0;
 	color: var(--color-text-muted);
-	font-size: var(--step-body-sm);
+	font-size: var(--step-body-fluid);
 	line-height: var(--leading-compact);
 	display: -webkit-box;
 	-webkit-line-clamp: 2;
@@ -1365,43 +1430,60 @@ hr {
 	min-block-size: calc(2em * var(--leading-compact));
 }
 
-/*
- * One row of three pills, as in the comp. The pills are tightened (see .pill below)
- * so bed/bath/type fit the card width without wrapping -- a wrapped third pill made
- * that card taller and pushed its footer out of line with the others.
- */
+/* One row of three pills, 6px apart, 24 above and below -- see the model at the top. */
 .property-card__specs {
 	display: flex;
 	flex-wrap: wrap;
-	gap: var(--space-3xs);
+	gap: 0.375rem;
 	inline-size: 100%;
+	margin-block-start: var(--space-m);
 }
 
+.property-card__spec {
+	gap: 0.375rem;
+	padding-inline: calc(0.875rem - 1px);
+}
+
+.property-card__spec .icon {
+	inline-size: 1.25rem;
+	block-size: 1.25rem;
+	color: var(--color-text);
+}
+
+/*
+ * Price block and a button that takes whatever width is left -- on the comp the
+ * button measures 226, 237 and 238 across the three cards while the gap from the
+ * price digits stays exactly 32, which only a stretching button produces.
+ */
 .property-card__footer {
 	display: flex;
 	align-items: center;
-	justify-content: space-between;
-	gap: var(--space-m);
+	gap: var(--space-l);
 	inline-size: 100%;
-	margin-block-start: auto; /* Aligns the price/button row across sibling cards. */
-	padding-block-start: var(--space-s);
-	border-block-start: 1px solid var(--color-border);
+	margin-block-start: auto;
+	padding-block-start: var(--space-m);
 }
 
 .property-card__price {
 	display: flex;
 	flex-direction: column;
-	gap: var(--space-3xs);
+	flex: 0 0 auto;
 }
 
 .property-card__price-label {
 	font-size: var(--step-body-sm);
+	line-height: var(--leading-compact);
 	color: var(--color-text-muted);
 }
 
 .property-card__price-value {
-	font-size: var(--step-h4);
+	font-size: 1.25rem;
+	line-height: 1.5;
 	font-weight: var(--weight-semibold);
+}
+
+.property-card__cta {
+	flex: 1 1 auto;
 }
 
 /* --- Agent card --------------------------------------------------------- */
@@ -1767,9 +1849,22 @@ hr {
 	 * grid-auto-columns -- see estatein_carousel_open), and dropping that class also
 	 * dropped the gap it used to supply, leaving every card butted against the next
 	 * with no spacing and a stray sliver of the following card poking past the edge.
+	 *
+	 * 20px, not the 32px grid default: every 3-up carousel on the comps -- Featured
+	 * Properties, Testimonials and FAQ on Home, the listings on Properties -- puts its
+	 * cards at x 87-499 / 520-932 / 953-1366, i.e. 413 wide with 20 between. Set as the
+	 * local --grid-gap so the column-width calcs below pick it up as well.
 	 */
+	--grid-gap: 1.25rem;
 	gap: var(--grid-gap);
 	grid-auto-columns: 100%;
+	/*
+	 * Each card keeps its own height. Grid's default stretch would size every card in
+	 * the track to the tallest of all sixty -- one listing whose three spec pills wrap
+	 * to a second row was making the first three (the ones the comp shows, single-row
+	 * and 549px) 38px too tall. Cards with identical content still line up exactly.
+	 */
+	align-items: start;
 	overflow-x: auto;
 	overscroll-behavior-x: contain;
 	scroll-snap-type: x mandatory;
@@ -1874,8 +1969,38 @@ hr {
    14. Components — page hero (shared: About / Services / Contact / Properties)
    ========================================================================== */
 
+/*
+ * The Properties, Services and Contact comps all open with the same band: the header's
+ * surface colour carrying the wavy line-art (same overlay as the announcement bar),
+ * closed by a 1px rule. Measured on the 1440 exports the h1 cap top sits 116px below
+ * the header and the rule 100px below the lead; on the 390 export both are 50px.
+ */
 .page-hero {
-	padding-block: var(--space-3xl) var(--space-2xl);
+	position: relative;
+	padding-block: 3.125rem;                 /* 50 → 100 */
+	background-color: var(--color-surface);
+	border-block-end: 1px solid var(--color-border);
+	isolation: isolate;
+}
+
+/*
+ * Fainter than the announcement bar's 0.55: the comp's hero band averages #1D–#1E over
+ * the #1A surface (+3.5 on a 0–255 scale) with its brightest line-work peaking around
+ * #26. Screening the artwork's ~22-value field at 0.2 reproduces both numbers; 0.55
+ * read as stripes across a band this tall.
+ */
+.page-hero::before {
+	content: "";
+	position: absolute;
+	inset: 0;
+	z-index: -1;
+	background-image: url("../images/wavy.png");
+	background-size: cover;
+	background-position: center;
+	background-repeat: no-repeat;
+	mix-blend-mode: screen;
+	opacity: 0.2;
+	pointer-events: none;
 }
 
 /*
@@ -1888,15 +2013,36 @@ hr {
  */
 .page-hero__heading {
 	margin: 0;
+	font-size: clamp(1.75rem, 1.471rem + 1.143vw, 2.5rem);   /* 28 → 40, smaller than the H1 scale */
+	line-height: 1.5;
 }
 
+/*
+ * 14 → 16px, not the 18px body-lg ramp, and 8px under the heading. The cap is the
+ * comp's own wrap point: its first line breaks at x=1211 ("...a unique | story") in an
+ * 80–1360 container, which with the browser's ~1% tighter Urbanist lands at 1140px.
+ */
 .page-hero__lead {
-	margin: var(--space-m) 0 0;
-	/* ~1130px at the 1440 comp's 18px lead -- measured off the comp's own wrap point
-	   (its first line breaks at x=1209 within an 80..1360 container), not guessed. */
-	max-inline-size: 105ch;
+	margin: var(--space-2xs) 0 0;
+	max-inline-size: 71.25rem;
 	color: var(--color-text-muted);
-	font-size: var(--step-body-lg);
+	font-size: var(--step-body-fluid);
+	line-height: var(--leading-compact);
+}
+
+@media (min-width: 64rem) {
+	.page-hero {
+		padding-block: 6.25rem;   /* 100px */
+	}
+
+	/*
+	 * The Properties band runs 30px deeper than the other two (rule at 470 against
+	 * 440) because the search bar straddles its bottom edge: the bar's box starts 52px
+	 * above the rule and hangs 30px below it.
+	 */
+	.page-hero--properties {
+		padding-block-end: 8.125rem;   /* 130px */
+	}
 }
 
 /* ==========================================================================
@@ -2649,145 +2795,220 @@ hr {
    ========================================================================== */
 
 /*
- * Sits below the hero with clear separation -- no negative pull-up. The earlier
- * -4rem margin overlapped the hero's lead paragraph and visibly clipped its last
- * line; the comp shows a clean ~75px gap between the two.
+ * Search bar + filter panel, measured on the Properties comps.
+ *
+ * 1440: the bar is a 1100x81 box centred in the container (x 170–1269), 10px #191919
+ * ring outside a 1px border, 16px padding around an 18px input and a 148x49 Find
+ * Property button; it starts 52px above the hero's rule and hangs 30 below it. The
+ * filter panel below is the full 1280, #1A1A1A, 10px padding, five 52px selects 20px
+ * apart, and it tucks 2px under the bar's bottom edge.
+ *
+ * 390: the bar is full-width, 68 tall with 10px padding and a 60x48 icon-only disc,
+ * sits 40px clear under the hero rather than straddling it, and the panel stacks the
+ * selects with 20px padding and 20px gaps.
  */
 .property-search {
 	position: relative;
+	margin-block-start: var(--space-xl);
 	margin-block-end: var(--space-2xl);
 }
 
 .property-search__bar {
 	display: flex;
-	flex-direction: column;
+	align-items: center;
 	gap: var(--space-s);
-	padding: var(--space-s);
-	background-color: var(--color-surface);
+	padding: calc(0.625rem - 1px);
+	background-color: var(--color-bg);
 	border: 1px solid var(--color-border);
-	border-radius: var(--radius-card);
-	box-shadow: var(--shadow-card);
+	border-radius: 0.75rem;
+	box-shadow: 0 0 0 10px var(--color-frame);
 }
 
 .property-search__input {
-	inline-size: 100%;
-	padding: var(--space-s) var(--space-m);
-	background-color: var(--color-bg);
-	border: 1px solid var(--color-border);
-	border-radius: var(--radius-input);
+	flex: 1 1 auto;
+	min-inline-size: 0;
+	padding: 0 calc(1.25rem - 0.625rem + 1px);   /* 20px from the bar's outer edge */
+	background: transparent;
+	border: 0;
 	color: var(--color-text);
 	font-size: var(--step-body);
+	line-height: 1.5;
 }
 
 .property-search__input::placeholder {
-	color: var(--color-text-muted);
+	color: var(--color-grey-40);
+}
+
+.property-search__input:focus-visible {
+	outline: 2px solid var(--color-accent);
+	outline-offset: 4px;
+	border-radius: var(--radius-button);
 }
 
 .property-search__submit {
-	inline-size: 100%;
+	flex: 0 0 auto;
+	inline-size: 3.75rem;   /* 60 */
+	block-size: 3rem;       /* 48 */
+	padding: 0;
 }
 
+.property-search__submit-label {
+	display: none;
+}
+
+/* Panel. position/z-index so it paints over the bar's ring where the two meet. */
 .property-search__filters {
+	position: relative;
+	z-index: 1;
 	display: grid;
-	grid-template-columns: repeat(2, minmax(0, 1fr));
-	gap: var(--space-s);
-	margin-block-start: var(--space-s);
+	grid-template-columns: 1fr;
+	gap: 1.25rem;
+	margin-block-start: 1.25rem;
+	padding: 1.25rem;
+	background-color: var(--color-surface);
+	border-radius: 0.75rem;
 }
 
+/*
+ * Icon cell | label | chevron, drawn around a native <select> that is stretched over
+ * the whole field and made transparent -- so keyboard, screen reader and mobile
+ * pickers all still get the real control, and the visuals match the comp.
+ */
 .property-search__field {
 	position: relative;
+	display: flex;
+	align-items: center;
+	block-size: 3.25rem;   /* 52 */
+	background-color: var(--color-bg);
+	border: 1px solid var(--color-border);
+	border-radius: var(--radius-button);
+}
+
+.property-search__field-icon {
+	display: flex;
+	align-items: center;
+	justify-content: center;
+	flex: 0 0 auto;
+	align-self: stretch;
+	padding-inline: calc(1rem - 1px) 0.5rem;
+	border-inline-end: 1px solid var(--color-border);
+	color: var(--color-text-muted);
+}
+
+.property-search__field-chevron {
+	display: flex;
+	align-items: center;
+	flex: 0 0 auto;
+	padding-inline: 0.5rem calc(1.25rem - 1px);
+	color: var(--color-text);
 }
 
 .property-search__select {
+	position: absolute;
+	inset: 0;
 	inline-size: 100%;
-	padding: var(--space-xs) var(--space-m);
-	background-color: var(--color-bg);
-	border: 1px solid var(--color-border);
-	border-radius: var(--radius-input);
-	color: var(--color-text);
+	block-size: 100%;
+	padding-inline: 3.25rem 3rem;   /* clear of the icon cell and the chevron */
+	background: transparent;
+	border: 0;
+	border-radius: inherit;
+	color: var(--color-text-muted);
 	font-size: var(--step-body-sm);
 	appearance: none;
+	cursor: pointer;
+}
+
+.property-search__select option {
+	color: var(--color-text);
+	background-color: var(--color-surface);
 }
 
 .property-search__select:disabled {
-	color: var(--color-text-muted);
 	cursor: not-allowed;
 }
 
-@media (min-width: 40rem) {
-	.property-search__bar {
-		flex-direction: row;
-	}
+.property-search__select:focus-visible {
+	outline: 2px solid var(--color-accent);
+	outline-offset: 2px;
+}
 
-	.property-search__submit {
-		inline-size: auto;
-		flex: 0 0 auto;
-	}
-
+@media (min-width: 48rem) {
 	.property-search__filters {
 		grid-template-columns: repeat(3, minmax(0, 1fr));
 	}
 }
 
 @media (min-width: 64rem) {
+	.property-search {
+		margin-block-start: -3.25rem;   /* 52px up over the hero's rule */
+	}
+
+	.property-search__bar {
+		inline-size: 68.75rem;   /* 1100 */
+		max-inline-size: 100%;
+		margin-inline: auto;
+		padding: calc(1rem - 1px);
+	}
+
+	.property-search__input {
+		font-size: var(--step-body-lg);   /* 18 */
+		padding-inline: calc(1.25rem - 1rem + 1px);
+	}
+
+	.property-search__submit {
+		inline-size: auto;
+		block-size: auto;
+		padding: calc(0.875rem - 1px) calc(1.25rem - 1px);
+		gap: var(--space-2xs);
+	}
+
+	.property-search__submit-label {
+		display: inline;
+	}
+
 	.property-search__filters {
 		grid-template-columns: repeat(5, minmax(0, 1fr));
+		gap: 1.25rem;
+		margin-block-start: 0.125rem;
+		padding: 0.625rem;
 	}
 }
 
 /* ==========================================================================
-   23. Components — category card
-   ========================================================================== */
-
-.category-card {
-	color: var(--color-text);
-	text-decoration: none;
-	transition: border-color var(--transition-fast);
-}
-
-.category-card:hover {
-	border-color: var(--color-accent);
-	color: var(--color-text);
-}
-
-.category-card__media {
-	display: flex;
-	align-items: center;
-	justify-content: center;
-	aspect-ratio: 16 / 10;
-	background: linear-gradient(135deg, var(--color-surface-raised), var(--color-bg));
-	color: var(--color-accent-tint);
-}
-
-.category-card__body {
-	display: flex;
-	flex-direction: column;
-	gap: var(--space-3xs);
-	padding: var(--space-l);
-}
-
-.category-card__title {
-	font-size: var(--step-h4);
-	font-weight: var(--weight-semibold);
-}
-
-.category-card__subtitle {
-	color: var(--color-text-muted);
-	font-size: var(--step-body-sm);
-}
-
-/* ==========================================================================
    24. Components — forms (enquiry + contact, shared)
+   --------------------------------------------------------------------------
+   Measured on the Properties comp's "Let's Make it Happen" card at 1440: a 1280-wide
+   card with 50px padding and 12px radius; four 273px columns 30px apart; 16px
+   semibold labels 14px above 52px controls (#1A1A1A fill, #262626 border, 6px
+   radius, 14px placeholder in #666 inset 20); rows 30px apart; a 122px textarea; and
+   a footer row of 24px checkbox + 16px consent text against a 191x52 submit. The
+   Contact comp uses the same card with three columns.
    ========================================================================== */
 
 .enquiry__form {
-	padding: var(--space-l);
+	--form-pad: calc(1.25rem - 1px);   /* 20 → 50 at 1024, minus the inside stroke */
+	--form-gap: 1.5rem;                /* 24 → 30 */
+	--form-label-gap: 0.375rem;        /* 6 → 14 */
+
+	position: relative;
+	padding: var(--form-pad);
+	border: 1px solid var(--color-border);
+	border-radius: 0.75rem;
+	background-color: var(--color-bg);
+}
+
+@media (min-width: 64rem) {
+	.enquiry__form {
+		--form-pad: calc(3.125rem - 1px);
+		--form-gap: 1.875rem;
+		--form-label-gap: 0.875rem;
+	}
 }
 
 .form-grid {
 	display: grid;
 	grid-template-columns: 1fr;
-	gap: var(--space-m);
+	gap: var(--form-gap);
 }
 
 .form-field--full {
@@ -2797,46 +3018,81 @@ hr {
 .form-field label,
 .form-field legend {
 	display: block;
-	margin-block-end: var(--space-2xs);
-	font-weight: var(--weight-medium);
-	font-size: var(--step-body-sm);
+	margin-block-end: var(--form-label-gap);
 	padding: 0;
 	border: 0;
+	font-size: var(--step-body);
+	font-weight: var(--weight-semibold);
+	line-height: var(--leading-compact);
 }
 
+/*
+ * The controls. Height is fixed at 52 rather than derived from padding so the select
+ * (whose intrinsic height differs from an input's in every browser) lines up with the
+ * inputs beside it.
+ */
 .form-field input[type="text"],
 .form-field input[type="email"],
 .form-field input[type="tel"],
 .form-field input[type="search"],
 .form-field select,
-.form-field textarea {
+.form-field textarea,
+.form-static-value {
 	inline-size: 100%;
-	padding: var(--space-s) var(--space-m);
-	background-color: var(--color-bg);
+	block-size: 3.25rem;
+	padding: 0 calc(1.25rem - 1px);
+	background-color: var(--color-surface);
 	border: 1px solid var(--color-border);
-	border-radius: var(--radius-input);
+	border-radius: 0.375rem;
 	color: var(--color-text);
-	font-size: var(--step-body);
+	font-size: var(--step-body-sm);
+	line-height: 1.5;
 }
 
+/* display:block -- an inline textarea leaves a ~6px baseline gap under itself that
+   pushed the footer 6px off the comp. */
 .form-field textarea {
+	display: block;
+	block-size: 7.625rem;   /* 122px */
+	padding-block: calc(1rem - 1px);
 	resize: vertical;
-	min-block-size: 8rem;
 }
 
 .form-field input::placeholder,
 .form-field textarea::placeholder {
-	color: var(--color-text-muted);
+	color: var(--color-grey-40);
+}
+
+/* Native select made transparent over its own chevron, same trick as the search bar. */
+.form-select {
+	position: relative;
+	display: block;
+}
+
+.form-select select {
+	appearance: none;
+	padding-inline-end: 3rem;
+	cursor: pointer;
+}
+
+.form-select select option {
+	color: var(--color-text);
+	background-color: var(--color-surface);
+}
+
+.form-select__chevron {
+	position: absolute;
+	inset-block-start: 50%;
+	inset-inline-end: calc(1.25rem - 1px);
+	transform: translateY(-50%);
+	color: var(--color-text);
+	pointer-events: none;
 }
 
 .form-static-value {
 	display: flex;
 	align-items: center;
 	gap: var(--space-2xs);
-	padding: var(--space-s) var(--space-m);
-	background-color: var(--color-bg);
-	border: 1px solid var(--color-border);
-	border-radius: var(--radius-input);
 	color: var(--color-text-muted);
 }
 
@@ -2858,12 +3114,13 @@ hr {
 .form-field .radio-pair__option {
 	display: flex;
 	align-items: center;
-	gap: var(--space-2xs);
+	gap: 0.625rem;
 	margin: 0;
-	padding: var(--space-2xs) var(--space-m);
-	background-color: var(--color-bg);
+	block-size: 3.25rem;
+	padding: 0 calc(1.25rem - 1px);
+	background-color: var(--color-surface);
 	border: 1px solid var(--color-border);
-	border-radius: var(--radius-input);
+	border-radius: 0.375rem;
 	font-weight: var(--weight-regular);
 }
 
@@ -2877,13 +3134,29 @@ hr {
 	color: var(--color-text);
 }
 
-/* Radio moves to the trailing edge; source order keeps it first for the label. */
+/*
+ * The radio is drawn to the comp: a 10px accent ring at the trailing edge that fills
+ * solid when checked. Source order keeps it first for the label; `order` moves it.
+ */
 .form-field .radio-pair__option input[type="radio"] {
 	order: 3;
 	flex: 0 0 auto;
-	accent-color: var(--color-accent);
-	inline-size: 1rem;
-	block-size: 1rem;
+	appearance: none;
+	inline-size: 0.625rem;
+	block-size: 0.625rem;
+	margin: 0;
+	border: 1.5px solid var(--color-accent);
+	border-radius: 50%;
+	background-color: transparent;
+}
+
+.form-field .radio-pair__option input[type="radio"]:checked {
+	background-color: var(--color-accent);
+}
+
+.form-field .radio-pair__option input[type="radio"]:focus-visible {
+	outline: var(--focus-ring-width) solid var(--focus-ring-color);
+	outline-offset: 3px;
 }
 
 .form-field .radio-pair__option input[type="tel"],
@@ -2891,15 +3164,122 @@ hr {
 	order: 2;
 	flex: 1 1 auto;
 	min-inline-size: 0;
-	padding: var(--space-xs) 0;
+	block-size: auto;
+	padding: 0;
 	background: none;
 	border: 0;
-	color: var(--color-text);
+	border-radius: 0;
 }
 
 .form-field .radio-pair__option input[type="tel"]:focus-visible,
 .form-field .radio-pair__option input[type="email"]:focus-visible {
 	outline: none;
+}
+
+/* Footer: consent left, submit right; stacked at 390 where the comp stacks them. */
+.form-footer {
+	display: flex;
+	flex-direction: column;
+	gap: var(--space-m);
+	margin-block-start: var(--form-gap);
+}
+
+.form-consent {
+	display: flex;
+	align-items: center;
+	gap: 0.625rem;
+	color: var(--color-text-muted);
+	font-size: var(--step-body);
+	line-height: var(--leading-compact);
+}
+
+/* 24px box, surface fill, 1px border, 4px radius -- accent tick when checked. */
+.form-consent input {
+	flex: 0 0 auto;
+	appearance: none;
+	inline-size: 1.5rem;
+	block-size: 1.5rem;
+	margin: 0;
+	background-color: var(--color-surface);
+	border: 1px solid var(--color-border);
+	border-radius: 0.25rem;
+	display: grid;
+	place-content: center;
+}
+
+.form-consent input::before {
+	content: "";
+	inline-size: 0.75rem;
+	block-size: 0.75rem;
+	border-radius: 2px;
+	background-color: var(--color-accent);
+	transform: scale(0);
+	transition: transform var(--transition-fast);
+}
+
+.form-consent input:checked::before {
+	transform: scale(1);
+}
+
+.form-consent input:focus-visible {
+	outline: var(--focus-ring-width) solid var(--focus-ring-color);
+	outline-offset: var(--focus-ring-offset);
+}
+
+.form-consent a {
+	color: var(--color-text);
+	text-decoration: underline;
+	text-underline-offset: 0.2em;
+}
+
+/* 191x52 on the comp: 14px text in 34px side padding, as tall as the inputs. */
+.form-submit {
+	block-size: 3.25rem;
+	padding-inline: calc(2.125rem - 1px);
+}
+
+/* --- Validation and status ------------------------------------------------ */
+
+.form-honeypot {
+	position: absolute;
+	inline-size: 1px;
+	block-size: 1px;
+	overflow: hidden;
+	clip-path: inset(50%);
+	white-space: nowrap;
+}
+
+.form-status {
+	margin-block-end: var(--form-gap);
+	padding: var(--space-s) var(--space-m);
+	border: 1px solid var(--color-border);
+	border-radius: 0.375rem;
+	background-color: var(--color-surface);
+	font-size: var(--step-body);
+}
+
+.form-status--success {
+	border-color: var(--color-accent);
+}
+
+.form-status--error {
+	border-color: #E5484D;
+}
+
+.form-error {
+	margin: var(--space-2xs) 0 0;
+	color: #F28B8E;   /* 4.9:1 on #141414 */
+	font-size: var(--step-body-sm);
+}
+
+.form-field [aria-invalid="true"] {
+	border-color: #E5484D;
+}
+
+/* Contact's consent block is a simple row; enquiry wraps it so the error can sit under it. */
+.form-consent-wrap {
+	display: flex;
+	flex-direction: column;
 }
 
 @media (min-width: 40rem) {
@@ -2908,35 +3288,7 @@ hr {
 	}
 }
 
-.form-footer {
-	display: flex;
-	flex-direction: column;
-	gap: var(--space-m);
-	margin-block-start: var(--space-l);
-	padding-block-start: var(--space-l);
-	border-block-start: 1px solid var(--color-border);
-}
-
-.form-consent {
-	display: flex;
-	align-items: flex-start;
-	gap: var(--space-2xs);
-	color: var(--color-text-muted);
-	font-size: var(--step-body-sm);
-}
-
-.form-consent input {
-	margin-block-start: 0.2em;
-	accent-color: var(--color-accent);
-	flex: 0 0 auto;
-}
-
-.form-consent a {
-	color: var(--color-text);
-	text-decoration: underline;
-}
-
-@media (min-width: 40rem) {
+@media (min-width: 48rem) {
 	.form-grid {
 		grid-template-columns: repeat(2, minmax(0, 1fr));
 	}
@@ -2945,6 +3297,21 @@ hr {
 		flex-direction: row;
 		align-items: center;
 		justify-content: space-between;
+	}
+}
+
+@media (min-width: 64rem) {
+	.form-grid--4 {
+		grid-template-columns: repeat(4, minmax(0, 1fr));
+	}
+
+	.form-grid--3 {
+		grid-template-columns: repeat(3, minmax(0, 1fr));
+	}
+
+	/* Budget and Preferred Contact Method each take half the four-column row. */
+	.form-grid--4 .form-field--half {
+		grid-column: span 2;
 	}
 }
 

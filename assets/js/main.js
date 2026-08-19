@@ -506,6 +506,135 @@
 	}
 
 	/* =====================================================================
+	 * 6. Forms (enquiry + contact) -- progressive enhancement over admin-post.php
+	 * ===================================================================== */
+
+	/**
+	 * Submit a [data-form] with fetch() instead of a full page load.
+	 *
+	 * The server is still the authority: it validates, saves, mails, and returns the
+	 * same result object it would otherwise stash for the redirect, only as JSON (it
+	 * switches on the X-Requested-With header). This function just paints that answer
+	 * into the status region and the per-field error slots that the template already
+	 * rendered -- so with JS off the form works identically, and with JS on nothing is
+	 * duplicated client-side that the server already decides.
+	 *
+	 * @param {HTMLFormElement} form
+	 */
+	function initForm( form ) {
+		var status = form.querySelector( '[data-form-status]' );
+		var submit = form.querySelector( '[type="submit"]' );
+
+		function clearErrors() {
+			Array.prototype.forEach.call( form.querySelectorAll( '[data-form-error]' ), function ( slot ) {
+				slot.textContent = '';
+				slot.hidden = true;
+			} );
+			Array.prototype.forEach.call( form.querySelectorAll( '[aria-invalid="true"]' ), function ( field ) {
+				field.removeAttribute( 'aria-invalid' );
+			} );
+		}
+
+		function showStatus( message, ok ) {
+			if ( ! status ) {
+				return;
+			}
+			status.textContent = message;
+			status.classList.toggle( 'form-status--success', ok );
+			status.classList.toggle( 'form-status--error', ! ok );
+			status.hidden = false;
+		}
+
+		function showErrors( errors ) {
+			var first = null;
+
+			Object.keys( errors ).forEach( function ( key ) {
+				var slot = form.querySelector( '[data-form-error="' + key + '"]' );
+				var field = form.elements[ key ];
+
+				if ( slot ) {
+					slot.textContent = errors[ key ];
+					slot.hidden = false;
+				}
+
+				// RadioNodeList for grouped names; take the first real element.
+				if ( field && ! field.tagName && field.length ) {
+					field = field[ 0 ];
+				}
+
+				if ( field && field.setAttribute ) {
+					field.setAttribute( 'aria-invalid', 'true' );
+					if ( ! first ) {
+						first = field;
+					}
+				}
+			} );
+
+			// Land focus on the first problem so keyboard and screen-reader users are taken to it.
+			if ( first && first.focus ) {
+				first.focus();
+			}
+		}
+
+		form.addEventListener( 'submit', function ( event ) {
+			// Let the browser do it the old way if fetch is missing (very old engines only).
+			if ( ! window.fetch || ! window.FormData ) {
+				return;
+			}
+
+			event.preventDefault();
+			clearErrors();
+
+			if ( submit ) {
+				submit.disabled = true;
+			}
+
+			/*
+			 * getAttribute, not form.action: the hidden <input name="action"> that
+			 * admin-post.php requires shadows the form's own .action property with the
+			 * input element, so form.action is an HTMLInputElement here, and fetch()
+			 * stringifies it to "[object HTMLInputElement]" -- a 404. Bitten by it.
+			 */
+			fetch( form.getAttribute( 'action' ), {
+				method: 'POST',
+				body: new FormData( form ),
+				credentials: 'same-origin',
+				headers: { 'X-Requested-With': 'fetch' }
+			} )
+				.then( function ( response ) {
+					return response.json();
+				} )
+				.then( function ( result ) {
+					showStatus( result.message, !! result.ok );
+
+					if ( result.ok ) {
+						form.reset();
+						// Move focus to the confirmation so it is read out and seen.
+						if ( status ) {
+							status.setAttribute( 'tabindex', '-1' );
+							status.focus();
+						}
+					} else if ( result.errors ) {
+						showErrors( result.errors );
+					}
+				} )
+				.catch( function () {
+					// Network or parse failure: fall back to a real submit so nothing is lost.
+					form.submit();
+				} )
+				.then( function () {
+					if ( submit ) {
+						submit.disabled = false;
+					}
+				} );
+		} );
+	}
+
+	function initForms() {
+		Array.prototype.forEach.call( document.querySelectorAll( '[data-form]' ), initForm );
+	}
+
+	/* =====================================================================
 	 * Boot
 	 * ===================================================================== */
 
@@ -515,6 +644,7 @@
 		initStickyHeader();
 		initCarousels();
 		initOfficeFilter();
+		initForms();
 	}
 
 	// The script is deferred, so the DOM is parsed; the guard covers a stray sync load.

@@ -41,6 +41,7 @@ $estatein_modules = array(
 	'template-tags', // Shared presentation helpers (buttons, logo, menu trees).
 	'customizer',    // Site-wide chrome options.
 	'post-types',    // Property/agent/testimonial CPTs and property taxonomies.
+	'forms',         // Enquiry/contact form pipeline and the private enquiry CPT.
 	'acf',           // Local-JSON field group wiring.
 );
 

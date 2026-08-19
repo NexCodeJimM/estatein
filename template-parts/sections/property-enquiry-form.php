@@ -6,12 +6,10 @@
  * page ("Inquire About X") -- same fields, the only difference is a read-only
  * "Selected Property" field pre-filled on the single view. One partial either way.
  *
- * MARKUP ONLY in this phase: real semantic fields, labels and structure so the page
- * can be visually verified against the design now. Phase 4 adds the shared, secure
- * submission pipeline (nonce, honeypot, server-side validation with per-field errors,
- * saving to the private `enquiry` CPT, wp_mail, an aria-live status region, and the
- * fetch()-based progressive enhancement) -- built once and used by both this form and
- * the Contact page's form, rather than wiring this one in isolation now and redoing it.
+ * Submission is handled by inc/forms.php (see the file header there for the whole
+ * pipeline). This template only lays the fields out, renders the status region and
+ * any per-field errors from a no-JS round trip, and repopulates what the visitor had
+ * typed so a validation failure never throws their input away.
  *
  * @package Estatein
  *
@@ -32,13 +30,16 @@ $estatein_selected  = ! empty( $args['selected_property'] ) ? $args['selected_pr
 
 $estatein_locations = get_terms( array( 'taxonomy' => 'property_location', 'hide_empty' => false ) );
 $estatein_types      = get_terms( array( 'taxonomy' => 'property_type', 'hide_empty' => false ) );
+$estatein_budgets    = estatein_get_budget_options();
 
-$estatein_budgets = array(
-	'under-300000'    => __( 'Under $300,000', 'estatein' ),
-	'300000-600000'   => __( '$300,000 – $600,000', 'estatein' ),
-	'600000-1000000'  => __( '$600,000 – $1,000,000', 'estatein' ),
-	'over-1000000'    => __( 'Over $1,000,000', 'estatein' ),
-);
+$estatein_result = estatein_get_form_result();
+$estatein_v      = static function ( $key ) use ( $estatein_result ) {
+	return estatein_form_value( $key, $estatein_result );
+};
+$estatein_invalid = static function ( $key ) use ( $estatein_result ) {
+	return ( $estatein_result && ! empty( $estatein_result['errors'][ $key ] ) ) ? ' aria-invalid="true"' : '';
+};
+$estatein_method  = $estatein_v( 'contact_method' ) ? $estatein_v( 'contact_method' ) : 'phone';
 ?>
 <section class="section section--tight enquiry" aria-labelledby="enquiry-heading">
 	<div class="container">
@@ -54,92 +55,116 @@ $estatein_budgets = array(
 		);
 		?>
 
-		<form class="card enquiry__form" method="post" action="">
-			<div class="form-grid">
+		<form class="enquiry__form" id="enquiry-form" method="post" action="<?php echo esc_url( admin_url( 'admin-post.php' ) ); ?>" novalidate data-form>
+			<?php
+			estatein_form_hidden_fields( 'enquiry' );
+			estatein_form_status( $estatein_result );
+			?>
+
+			<div class="form-grid form-grid--4">
 				<div class="form-field">
 					<label for="enquiry-first-name"><?php esc_html_e( 'First Name', 'estatein' ); ?></label>
-					<input type="text" id="enquiry-first-name" name="first_name" autocomplete="given-name" placeholder="<?php esc_attr_e( 'Enter First Name', 'estatein' ); ?>" required>
+					<input type="text" id="enquiry-first-name" name="first_name" autocomplete="given-name" placeholder="<?php esc_attr_e( 'Enter First Name', 'estatein' ); ?>" value="<?php echo esc_attr( $estatein_v( 'first_name' ) ); ?>" required aria-describedby="enquiry-first-name-error"<?php echo $estatein_invalid( 'first_name' ); // phpcs:ignore WordPress.Security.EscapingOutput.OutputNotEscaped -- Static attribute string. ?>>
+					<?php estatein_form_error( 'first_name', 'enquiry-first-name', $estatein_result ); ?>
 				</div>
 
 				<div class="form-field">
 					<label for="enquiry-last-name"><?php esc_html_e( 'Last Name', 'estatein' ); ?></label>
-					<input type="text" id="enquiry-last-name" name="last_name" autocomplete="family-name" placeholder="<?php esc_attr_e( 'Enter Last Name', 'estatein' ); ?>" required>
+					<input type="text" id="enquiry-last-name" name="last_name" autocomplete="family-name" placeholder="<?php esc_attr_e( 'Enter Last Name', 'estatein' ); ?>" value="<?php echo esc_attr( $estatein_v( 'last_name' ) ); ?>" required aria-describedby="enquiry-last-name-error"<?php echo $estatein_invalid( 'last_name' ); // phpcs:ignore WordPress.Security.EscapingOutput.OutputNotEscaped ?>>
+					<?php estatein_form_error( 'last_name', 'enquiry-last-name', $estatein_result ); ?>
 				</div>
 
 				<div class="form-field">
 					<label for="enquiry-email"><?php esc_html_e( 'Email', 'estatein' ); ?></label>
-					<input type="email" id="enquiry-email" name="email" autocomplete="email" placeholder="<?php esc_attr_e( 'Enter your Email', 'estatein' ); ?>" required>
+					<input type="email" id="enquiry-email" name="email" autocomplete="email" placeholder="<?php esc_attr_e( 'Enter your Email', 'estatein' ); ?>" value="<?php echo esc_attr( $estatein_v( 'email' ) ); ?>" required aria-describedby="enquiry-email-error"<?php echo $estatein_invalid( 'email' ); // phpcs:ignore WordPress.Security.EscapingOutput.OutputNotEscaped ?>>
+					<?php estatein_form_error( 'email', 'enquiry-email', $estatein_result ); ?>
 				</div>
 
 				<div class="form-field">
 					<label for="enquiry-phone"><?php esc_html_e( 'Phone', 'estatein' ); ?></label>
-					<input type="tel" id="enquiry-phone" name="phone" autocomplete="tel" placeholder="<?php esc_attr_e( 'Enter Phone Number', 'estatein' ); ?>">
+					<input type="tel" id="enquiry-phone" name="phone" autocomplete="tel" placeholder="<?php esc_attr_e( 'Enter Phone Number', 'estatein' ); ?>" value="<?php echo esc_attr( $estatein_v( 'phone' ) ); ?>" aria-describedby="enquiry-phone-error">
+					<?php estatein_form_error( 'phone', 'enquiry-phone', $estatein_result ); ?>
 				</div>
 
 				<div class="form-field">
 					<label for="enquiry-location"><?php esc_html_e( 'Preferred Location', 'estatein' ); ?></label>
-					<select id="enquiry-location" name="preferred_location">
-						<option value=""><?php esc_html_e( 'Select Location', 'estatein' ); ?></option>
-						<?php foreach ( $estatein_locations as $estatein_term ) : ?>
-							<option value="<?php echo esc_attr( $estatein_term->slug ); ?>"><?php echo esc_html( $estatein_term->name ); ?></option>
-						<?php endforeach; ?>
-					</select>
+					<span class="form-select">
+						<select id="enquiry-location" name="preferred_location">
+							<option value=""><?php esc_html_e( 'Select Location', 'estatein' ); ?></option>
+							<?php foreach ( $estatein_locations as $estatein_term ) : ?>
+								<option value="<?php echo esc_attr( $estatein_term->slug ); ?>" <?php selected( $estatein_v( 'preferred_location' ), $estatein_term->slug ); ?>><?php echo esc_html( $estatein_term->name ); ?></option>
+							<?php endforeach; ?>
+						</select>
+						<?php estatein_icon( 'chevron-down', array( 'size' => 16, 'class' => 'form-select__chevron' ) ); ?>
+					</span>
 				</div>
 
 				<div class="form-field">
 					<label for="enquiry-type"><?php esc_html_e( 'Property Type', 'estatein' ); ?></label>
-					<select id="enquiry-type" name="preferred_type">
-						<option value=""><?php esc_html_e( 'Select Property Type', 'estatein' ); ?></option>
-						<?php foreach ( $estatein_types as $estatein_term ) : ?>
-							<option value="<?php echo esc_attr( $estatein_term->slug ); ?>"><?php echo esc_html( $estatein_term->name ); ?></option>
-						<?php endforeach; ?>
-					</select>
+					<span class="form-select">
+						<select id="enquiry-type" name="preferred_type">
+							<option value=""><?php esc_html_e( 'Select Property Type', 'estatein' ); ?></option>
+							<?php foreach ( $estatein_types as $estatein_term ) : ?>
+								<option value="<?php echo esc_attr( $estatein_term->slug ); ?>" <?php selected( $estatein_v( 'preferred_type' ), $estatein_term->slug ); ?>><?php echo esc_html( $estatein_term->name ); ?></option>
+							<?php endforeach; ?>
+						</select>
+						<?php estatein_icon( 'chevron-down', array( 'size' => 16, 'class' => 'form-select__chevron' ) ); ?>
+					</span>
 				</div>
 
 				<div class="form-field">
 					<label for="enquiry-bathrooms"><?php esc_html_e( 'No. of Bathrooms', 'estatein' ); ?></label>
-					<select id="enquiry-bathrooms" name="bathrooms">
-						<option value=""><?php esc_html_e( 'Select no. of Bathrooms', 'estatein' ); ?></option>
-						<?php for ( $estatein_i = 1; $estatein_i <= 5; $estatein_i++ ) : ?>
-							<option value="<?php echo esc_attr( $estatein_i ); ?>"><?php echo esc_html( $estatein_i ); ?>+</option>
-						<?php endfor; ?>
-					</select>
+					<span class="form-select">
+						<select id="enquiry-bathrooms" name="bathrooms">
+							<option value=""><?php esc_html_e( 'Select no. of Bathrooms', 'estatein' ); ?></option>
+							<?php for ( $estatein_i = 1; $estatein_i <= 5; $estatein_i++ ) : ?>
+								<option value="<?php echo esc_attr( $estatein_i ); ?>" <?php selected( $estatein_v( 'bathrooms' ), (string) $estatein_i ); ?>><?php echo esc_html( $estatein_i ); ?>+</option>
+							<?php endfor; ?>
+						</select>
+						<?php estatein_icon( 'chevron-down', array( 'size' => 16, 'class' => 'form-select__chevron' ) ); ?>
+					</span>
 				</div>
 
 				<div class="form-field">
 					<label for="enquiry-bedrooms"><?php esc_html_e( 'No. of Bedrooms', 'estatein' ); ?></label>
-					<select id="enquiry-bedrooms" name="bedrooms">
-						<option value=""><?php esc_html_e( 'Select no. of Bedrooms', 'estatein' ); ?></option>
-						<?php for ( $estatein_i = 1; $estatein_i <= 5; $estatein_i++ ) : ?>
-							<option value="<?php echo esc_attr( $estatein_i ); ?>"><?php echo esc_html( $estatein_i ); ?>+</option>
-						<?php endfor; ?>
-					</select>
+					<span class="form-select">
+						<select id="enquiry-bedrooms" name="bedrooms">
+							<option value=""><?php esc_html_e( 'Select no. of Bedrooms', 'estatein' ); ?></option>
+							<?php for ( $estatein_i = 1; $estatein_i <= 5; $estatein_i++ ) : ?>
+								<option value="<?php echo esc_attr( $estatein_i ); ?>" <?php selected( $estatein_v( 'bedrooms' ), (string) $estatein_i ); ?>><?php echo esc_html( $estatein_i ); ?>+</option>
+							<?php endfor; ?>
+						</select>
+						<?php estatein_icon( 'chevron-down', array( 'size' => 16, 'class' => 'form-select__chevron' ) ); ?>
+					</span>
 				</div>
 
-				<div class="form-field">
+				<div class="form-field form-field--half">
 					<label for="enquiry-budget"><?php esc_html_e( 'Budget', 'estatein' ); ?></label>
-					<select id="enquiry-budget" name="budget">
-						<option value=""><?php esc_html_e( 'Select Budget', 'estatein' ); ?></option>
-						<?php foreach ( $estatein_budgets as $estatein_value => $estatein_label ) : ?>
-							<option value="<?php echo esc_attr( $estatein_value ); ?>"><?php echo esc_html( $estatein_label ); ?></option>
-						<?php endforeach; ?>
-					</select>
+					<span class="form-select">
+						<select id="enquiry-budget" name="budget">
+							<option value=""><?php esc_html_e( 'Select Budget', 'estatein' ); ?></option>
+							<?php foreach ( $estatein_budgets as $estatein_value => $estatein_label ) : ?>
+								<option value="<?php echo esc_attr( $estatein_value ); ?>" <?php selected( $estatein_v( 'budget' ), $estatein_value ); ?>><?php echo esc_html( $estatein_label ); ?></option>
+							<?php endforeach; ?>
+						</select>
+						<?php estatein_icon( 'chevron-down', array( 'size' => 16, 'class' => 'form-select__chevron' ) ); ?>
+					</span>
 				</div>
 
-				<fieldset class="form-field form-field--radio-group">
+				<fieldset class="form-field form-field--half form-field--radio-group">
 					<legend><?php esc_html_e( 'Preferred Contact Method', 'estatein' ); ?></legend>
 					<div class="radio-pair">
 						<label class="radio-pair__option">
-							<input type="radio" name="contact_method" value="phone" checked>
-							<?php estatein_icon( 'send', array( 'size' => 16 ) ); ?>
+							<input type="radio" name="contact_method" value="phone" <?php checked( $estatein_method, 'phone' ); ?>>
+							<?php estatein_icon( 'phone', array( 'size' => 16 ) ); ?>
 							<span class="visually-hidden"><?php esc_html_e( 'Phone', 'estatein' ); ?></span>
-							<input type="tel" name="contact_method_phone" placeholder="<?php esc_attr_e( 'Enter Your Number', 'estatein' ); ?>" aria-label="<?php esc_attr_e( 'Phone number for contact', 'estatein' ); ?>">
+							<input type="tel" name="contact_method_phone" placeholder="<?php esc_attr_e( 'Enter Your Number', 'estatein' ); ?>" value="<?php echo esc_attr( $estatein_v( 'contact_method_phone' ) ); ?>" aria-label="<?php esc_attr_e( 'Phone number for contact', 'estatein' ); ?>">
 						</label>
 						<label class="radio-pair__option">
-							<input type="radio" name="contact_method" value="email">
+							<input type="radio" name="contact_method" value="email" <?php checked( $estatein_method, 'email' ); ?>>
 							<?php estatein_icon( 'mail', array( 'size' => 16 ) ); ?>
 							<span class="visually-hidden"><?php esc_html_e( 'Email', 'estatein' ); ?></span>
-							<input type="email" name="contact_method_email" placeholder="<?php esc_attr_e( 'Enter Your Email', 'estatein' ); ?>" aria-label="<?php esc_attr_e( 'Email address for contact', 'estatein' ); ?>">
+							<input type="email" name="contact_method_email" placeholder="<?php esc_attr_e( 'Enter Your Email', 'estatein' ); ?>" value="<?php echo esc_attr( $estatein_v( 'contact_method_email' ) ); ?>" aria-label="<?php esc_attr_e( 'Email address for contact', 'estatein' ); ?>">
 						</label>
 					</div>
 				</fieldset>
@@ -157,24 +182,28 @@ $estatein_budgets = array(
 
 				<div class="form-field form-field--full">
 					<label for="enquiry-message"><?php esc_html_e( 'Message', 'estatein' ); ?></label>
-					<textarea id="enquiry-message" name="message" rows="5" placeholder="<?php esc_attr_e( 'Enter your Message here..', 'estatein' ); ?>"></textarea>
+					<textarea id="enquiry-message" name="message" rows="4" placeholder="<?php esc_attr_e( 'Enter your Message here..', 'estatein' ); ?>" aria-describedby="enquiry-message-error"><?php echo esc_textarea( $estatein_v( 'message' ) ); ?></textarea>
+					<?php estatein_form_error( 'message', 'enquiry-message', $estatein_result ); ?>
 				</div>
 			</div>
 
 			<div class="form-footer">
-				<label class="form-consent">
-					<input type="checkbox" name="consent" required>
-					<span>
-						<?php
-						printf(
-							/* translators: 1: Terms of Use link, 2: Privacy Policy link. */
-							esc_html__( 'I agree with %1$s and %2$s', 'estatein' ),
-							'<a href="' . esc_url( home_url( '/terms-conditions/' ) ) . '">' . esc_html__( 'Terms of Use', 'estatein' ) . '</a>',
-							'<a href="' . esc_url( home_url( '/terms-conditions/' ) ) . '">' . esc_html__( 'Privacy Policy', 'estatein' ) . '</a>'
-						);
-						?>
-					</span>
-				</label>
+				<div class="form-consent-wrap">
+					<label class="form-consent">
+						<input type="checkbox" name="consent" value="1" <?php checked( $estatein_v( 'consent' ), '1' ); ?> required aria-describedby="enquiry-consent-error"<?php echo $estatein_invalid( 'consent' ); // phpcs:ignore WordPress.Security.EscapingOutput.OutputNotEscaped ?>>
+						<span>
+							<?php
+							printf(
+								/* translators: 1: Terms of Use link, 2: Privacy Policy link. */
+								esc_html__( 'I agree with %1$s and %2$s', 'estatein' ),
+								'<a href="' . esc_url( home_url( '/terms-conditions/' ) ) . '">' . esc_html__( 'Terms of Use', 'estatein' ) . '</a>',
+								'<a href="' . esc_url( home_url( '/terms-conditions/' ) ) . '">' . esc_html__( 'Privacy Policy', 'estatein' ) . '</a>'
+							);
+							?>
+						</span>
+					</label>
+					<?php estatein_form_error( 'consent', 'enquiry-consent', $estatein_result ); ?>
+				</div>
 
 				<?php
 				estatein_button(
@@ -182,6 +211,7 @@ $estatein_budgets = array(
 						'label'   => __( 'Send Your Message', 'estatein' ),
 						'variant' => 'primary',
 						'type'    => 'submit',
+						'class'   => 'form-submit',
 					)
 				);
 				?>

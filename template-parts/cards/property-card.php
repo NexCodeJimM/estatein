@@ -7,11 +7,10 @@
  * excerpt and price/button footer; only the row between the excerpt and the footer
  * changes, per the design.
  *
- * ACF's demo data for the "tag" pill above the title is per-property marketing copy
- * ("Coastal Escapes - Where Waves Beckon") that has no field to source from and would
- * be invented brand copy to reproduce. This renders the property's real
- * `property_type` taxonomy term there instead -- real, editable data rather than a
- * fabricated tagline.
+ * The "tag" pill above the title reads "Coastal Escapes - Where Waves Beckon" on the
+ * comp: that is the property's location term -- its name, then its description -- so
+ * it is real, editable taxonomy data rather than a per-property tagline, and the same
+ * term carries the filter in the search bar.
  *
  * @package Estatein
  *
@@ -35,11 +34,21 @@ if ( ! $estatein_post_id ) {
 $estatein_permalink = get_permalink( $estatein_post_id );
 $estatein_type      = estatein_get_primary_term_name( $estatein_post_id, 'property_type' );
 
+$estatein_tag       = '';
+$estatein_locations = get_the_terms( $estatein_post_id, 'property_location' );
+if ( ! empty( $estatein_locations ) && ! is_wp_error( $estatein_locations ) ) {
+	$estatein_tag = $estatein_locations[0]->name;
+	if ( $estatein_locations[0]->description ) {
+		/* translators: 1: location name, 2: location tagline. Joined the way the design writes it. */
+		$estatein_tag = sprintf( __( '%1$s - %2$s', 'estatein' ), $estatein_locations[0]->name, $estatein_locations[0]->description );
+	}
+}
+
 $estatein_price     = function_exists( 'get_field' ) ? get_field( 'price', $estatein_post_id ) : '';
 $estatein_bedrooms   = function_exists( 'get_field' ) ? get_field( 'bedrooms', $estatein_post_id ) : '';
 $estatein_bathrooms  = function_exists( 'get_field' ) ? get_field( 'bathrooms', $estatein_post_id ) : '';
 ?>
-<article class="card property-card">
+<article class="property-card">
 	<a class="property-card__media" href="<?php echo esc_url( $estatein_permalink ); ?>" tabindex="-1" aria-hidden="true">
 		<?php if ( has_post_thumbnail( $estatein_post_id ) ) : ?>
 			<?php echo wp_get_attachment_image( get_post_thumbnail_id( $estatein_post_id ), 'estatein-card', false, array( 'loading' => 'lazy', 'decoding' => 'async' ) ); ?>
@@ -51,8 +60,8 @@ $estatein_bathrooms  = function_exists( 'get_field' ) ? get_field( 'bathrooms', 
 	</a>
 
 	<div class="property-card__body">
-		<?php if ( 'tag' === $estatein_variant && $estatein_type ) : ?>
-			<span class="pill property-card__tag"><?php echo esc_html( $estatein_type ); ?></span>
+		<?php if ( 'tag' === $estatein_variant && $estatein_tag ) : ?>
+			<span class="pill property-card__tag"><?php echo esc_html( $estatein_tag ); ?></span>
 		<?php endif; ?>
 
 		<h3 class="property-card__title">
@@ -60,7 +69,7 @@ $estatein_bathrooms  = function_exists( 'get_field' ) ? get_field( 'bathrooms', 
 		</h3>
 
 		<p class="property-card__excerpt">
-			<?php echo esc_html( wp_trim_words( get_the_excerpt( $estatein_post_id ), 18, '…' ) ); ?>
+			<?php echo esc_html( wp_trim_words( get_the_excerpt( $estatein_post_id ), 14, '…' ) ); ?>
 			<a class="text-link" href="<?php echo esc_url( $estatein_permalink ); ?>"><?php esc_html_e( 'Read More', 'estatein' ); ?></a>
 		</p>
 

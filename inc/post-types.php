@@ -45,7 +45,8 @@ function estatein_register_property_cpt() {
 			'public'       => true,
 			'menu_icon'    => 'dashicons-admin-home',
 			'menu_position' => 20,
-			'supports'     => array( 'title', 'editor', 'thumbnail', 'excerpt', 'custom-fields' ),
+			// page-attributes exposes the Order box, which both property carousels sort on.
+			'supports'     => array( 'title', 'editor', 'thumbnail', 'excerpt', 'custom-fields', 'page-attributes' ),
 			'has_archive'  => 'properties',
 			'rewrite'      => array(
 				'slug'       => 'properties',
@@ -302,10 +303,13 @@ add_action( 'init', 'estatein_register_faq_cpt' );
 /**
  * Query tweaks for the property archive.
  *
- * 9 per page keeps the 3-column grid free of an orphaned partial row on common item
- * counts, and applies the archive's taxonomy/search filters from properties-hero.php's
- * GET form -- WordPress does not wire arbitrary query args to taxonomy filtering on its
- * own.
+ * The archive is a carousel, not a paginated grid: the Properties comp shows the
+ * listings as a 3-up track with an "01 of N" counter and arrows, exactly like Home's
+ * Featured Properties, and no pagination anywhere. So the main query returns every
+ * listing in one page -- the same count Home already renders -- ordered by the Order
+ * attribute then recency (see featured-properties.php for why). It also applies the
+ * taxonomy/search filters from properties-hero.php's GET form, which WordPress does
+ * not wire up on its own.
  *
  * @param WP_Query $query The query being modified.
  */
@@ -318,7 +322,14 @@ function estatein_property_archive_query( $query ) {
 		return;
 	}
 
-	$query->set( 'posts_per_page', 9 );
+	$query->set( 'posts_per_page', -1 );
+	$query->set(
+		'orderby',
+		array(
+			'menu_order' => 'ASC',
+			'date'       => 'DESC',
+		)
+	);
 
 	$tax_query = array();
 
