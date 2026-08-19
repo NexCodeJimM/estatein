@@ -147,6 +147,7 @@ p, h1, h2, h3, h4, h5, h6, li, dd {
 	--color-accent-hover: #8254F8;
 	--color-accent-tint: #A685FA;   /* Icon strokes, focus ring. */
 	--color-accent-pale: #DBCEFD;   /* Gradient washes. */
+	--color-star: #FFE500;          /* Testimonial rating stars. */
 	--color-on-accent: #FFFFFF;
 
 	/* --- Typography ------------------------------------------------------- */
@@ -691,6 +692,41 @@ hr {
 
 /* --- Announcement bar ----------------------------------------------------- */
 
+/*
+ * The announcement bar carries the supplied wavy line-art texture. Confirmed it is
+ * the bar only, not the nav bar below it: a column scan of the comps shows the
+ * announcement band broken up by texture pixels while the header band is one flat
+ * run of #1A1A1A.
+ *
+ * background-color stays underneath so the bar is still correct if the image fails
+ * to load, and cover keeps the artwork filling the strip at any viewport width.
+ */
+.announcement {
+	position: relative;
+	background-color: var(--color-surface);
+	isolation: isolate; /* Keep the blend below from reaching the page behind the bar. */
+}
+
+/*
+ * Overlay rather than a plain background-image. The artwork's own near-black field
+ * would otherwise paint over --color-surface and drag the whole bar darker than the
+ * comp; `screen` lets only the bright line-work through, leaving the base colour
+ * intact. Tuned against the comp, where the texture is very faint.
+ */
+.announcement::before {
+	content: "";
+	position: absolute;
+	inset: 0;
+	z-index: -1;
+	background-image: url("../images/wavy.png");
+	background-size: cover;
+	background-position: center;
+	background-repeat: no-repeat;
+	mix-blend-mode: screen;
+	opacity: 0.55;
+	pointer-events: none;
+}
+
 .announcement__inner {
 	display: flex;
 	align-items: center;
@@ -1187,10 +1223,18 @@ hr {
    declarations exist once instead of four times.
    ========================================================================== */
 
+/*
+ * Cards sit on the page colour and are delineated by their border alone -- sampled
+ * across the home, properties, property-details and about comps, every content card
+ * interior is #141414 (identical to the page) with a 1px #262626 edge. An earlier
+ * pass filled them with --color-surface, which made every card visibly lighter than
+ * the design. The hero stat cards and the feature strip genuinely ARE --color-surface
+ * and set that themselves, so they are unaffected.
+ */
 .card {
 	display: flex;
 	flex-direction: column;
-	background-color: var(--color-surface);
+	background-color: var(--color-bg);
 	border: 1px solid var(--color-border);
 	border-radius: var(--radius-card);
 	overflow: hidden;
@@ -1201,7 +1245,7 @@ hr {
 	display: inline-flex;
 	align-items: center;
 	gap: var(--space-3xs);
-	padding: var(--space-3xs) var(--space-s);
+	padding: var(--space-3xs) var(--space-xs);
 	border-radius: var(--radius-pill);
 	background-color: var(--color-bg);
 	font-size: var(--step-body-sm);
@@ -1256,11 +1300,23 @@ hr {
 	align-items: flex-start;
 	gap: var(--space-s);
 	padding: var(--space-m);
+	flex: 1 1 auto; /* Fill the card so the footer can be pushed to the bottom. */
 }
 
+/*
+ * Fixed one-line height so every card's excerpt starts on the same baseline. Titles
+ * are short enough to fit on one line at every breakpoint in the comps; clamping
+ * guarantees a stray long title cannot knock one card's rows out of alignment with
+ * its neighbours.
+ */
 .property-card__title {
 	margin: 0;
 	font-size: var(--step-h4);
+	display: -webkit-box;
+	-webkit-line-clamp: 1;
+	line-clamp: 1;
+	-webkit-box-orient: vertical;
+	overflow: hidden;
 }
 
 .property-card__title a {
@@ -1272,17 +1328,34 @@ hr {
 	color: var(--color-accent-tint);
 }
 
+/*
+ * Clamped to exactly two lines. Excerpt length varies per listing, and without this
+ * a three-line excerpt pushed that card's spec pills, price and button below its
+ * neighbours' -- the comp keeps all three cards' rows on the same baselines.
+ */
 .property-card__excerpt {
 	margin: 0;
 	color: var(--color-text-muted);
 	font-size: var(--step-body-sm);
 	line-height: var(--leading-compact);
+	display: -webkit-box;
+	-webkit-line-clamp: 2;
+	line-clamp: 2;
+	-webkit-box-orient: vertical;
+	overflow: hidden;
+	min-block-size: calc(2em * var(--leading-compact));
 }
 
+/*
+ * One row of three pills, as in the comp. The pills are tightened (see .pill below)
+ * so bed/bath/type fit the card width without wrapping -- a wrapped third pill made
+ * that card taller and pushed its footer out of line with the others.
+ */
 .property-card__specs {
 	display: flex;
 	flex-wrap: wrap;
-	gap: var(--space-2xs);
+	gap: var(--space-3xs);
+	inline-size: 100%;
 }
 
 .property-card__footer {
@@ -1291,6 +1364,7 @@ hr {
 	justify-content: space-between;
 	gap: var(--space-m);
 	inline-size: 100%;
+	margin-block-start: auto; /* Aligns the price/button row across sibling cards. */
 	padding-block-start: var(--space-s);
 	border-block-start: 1px solid var(--color-border);
 }
@@ -1391,17 +1465,29 @@ hr {
 	gap: var(--space-m);
 }
 
+/*
+ * Each star is a gold glyph on its own dark circular badge, not a bare icon --
+ * measured off the comp: 40px badge in --color-surface, ~20px #FFE500 star, ~14px
+ * between badges.
+ */
 .testimonial-card__stars {
 	display: flex;
-	gap: var(--space-3xs);
+	gap: 0.875rem;
 }
 
 .testimonial-card__star {
+	display: inline-flex;
+	align-items: center;
+	justify-content: center;
+	inline-size: 2.5rem;
+	block-size: 2.5rem;
+	border-radius: var(--radius-pill);
+	background-color: var(--color-surface);
 	color: var(--color-grey-30);
 }
 
 .testimonial-card__star.is-filled {
-	color: var(--color-accent);
+	color: var(--color-star);
 }
 
 .testimonial-card__title {
@@ -1661,6 +1747,7 @@ hr {
    ========================================================================== */
 
 .hero__inner {
+	position: relative; /* Positioning context for the seam ornament. */
 	display: grid;
 	gap: var(--space-2xl);
 	padding-block: var(--space-2xl) var(--space-3xl);
@@ -1679,7 +1766,6 @@ hr {
 }
 
 .hero__content {
-	position: relative; /* Positioning context for the seam badge. */
 	display: flex;
 	flex-direction: column;
 	align-items: flex-start;
@@ -1759,66 +1845,25 @@ hr {
  * entirely by the reduced-motion guard in section 6 -- no separate opt-out needed here.
  */
 /*
- * Hidden on mobile. The badge is a decorative seam ornament with no meaning of its own
- * (aria-hidden), and there is no seam in the stacked layout -- leaving it in overlapped
- * and obscured the h1, which is a real legibility problem for zero benefit.
+ * Seam ornament (client-supplied artwork). Hidden on mobile: it has no meaning of its
+ * own, there is no text/image seam in the stacked layout, and leaving it in overlapped
+ * and obscured the h1.
  */
 .hero__badge {
 	display: none;
 	position: absolute;
-	inline-size: 6rem;
-	block-size: 6rem;
-	pointer-events: none;
 	z-index: 2;
+	pointer-events: none;
 }
 
-.hero__badge-ring {
+.hero__badge img {
+	display: block;
 	inline-size: 100%;
-	block-size: 100%;
-}
-
-/* Outer hairline ring -- stroke only, no fill, so the hero shows through. */
-.hero__badge-outline {
-	fill: none;
-	stroke: var(--color-border);
-	stroke-width: 1;
-}
-
-/* Inner disc sits one step lighter than the page, matching the comp. */
-.hero__badge-disc {
-	fill: var(--color-surface);
-}
-
-.hero__badge-text {
-	fill: var(--color-text);
-	font-size: 13px;
-	font-weight: var(--weight-medium);
-	letter-spacing: 0.14em;
-}
-
-/* The trailing sparkle is gold in the comp, not white like the rest of the text. */
-.hero__badge-sparkle {
-	fill: #FCE256;
-}
-
-/*
- * The arrow sits on the SVG's own inner disc, so this element only needs to centre the
- * glyph -- giving it a second background/border would double up the disc.
- */
-.hero__badge-icon {
-	position: absolute;
-	inset-block-start: 50%;
-	inset-inline-start: 50%;
-	transform: translate(-50%, -50%);
-	display: flex;
-	align-items: center;
-	justify-content: center;
-	color: var(--color-text);
+	block-size: auto;
 }
 
 @media (min-width: 64rem) {
 	.hero__inner {
-		position: relative;
 		/*
 		 * 52%, not 50%: the comp's text/image seam sits at x=750 of 1440 (measured off
 		 * the export, allowing for its 7px frame), which is 30px right of the true
@@ -1865,16 +1910,18 @@ hr {
 	}
 
 	/*
-	 * Straddles the seam. .hero__content ends exactly at the seam (52% grid column),
-	 * so pulling it out by half its own 8rem width centres it on that line.
+	 * Placed to the comp, not by eye. Measured on the 1440 export (locating the
+	 * artwork by its unique gold sparkle, then its centre): the circle is 129px
+	 * across, centred exactly on the 52% text/image seam, with its centre 145px
+	 * below the top of the hero -- i.e. 145 - 64.5 = 80px from .hero__inner's top
+	 * edge, which is flush with the hero section's own top.
 	 */
 	.hero__badge {
 		display: block;
-		inset-block-start: 5rem;
-		inset-inline-start: auto;
-		inset-inline-end: -4rem;
-		inline-size: 8rem;
-		block-size: 8rem;
+		inset-block-start: 5rem;          /* 80px */
+		inset-inline-start: 52%;
+		transform: translateX(-50%);
+		inline-size: 8.0625rem;           /* 129px */
 	}
 }
 
@@ -1953,45 +2000,44 @@ hr {
    ========================================================================== */
 
 .faq-card {
-	padding: var(--space-m) var(--space-l);
-}
-
-.faq-card__details {
-	inline-size: 100%;
-}
-
-.faq-card__question {
-	display: flex;
-	align-items: center;
-	justify-content: space-between;
+	padding: var(--space-l);
 	gap: var(--space-m);
-	padding-block: var(--space-2xs);
-	font-size: var(--step-h4);
-	font-weight: var(--weight-medium);
-	cursor: pointer;
-	list-style: none;
 }
 
-/* Hide the default marker in every browser, including the older Safari pseudo-element. */
-.faq-card__question::-webkit-details-marker {
-	display: none;
-}
-
-.faq-card__toggle {
-	flex: 0 0 auto;
-	display: inline-flex;
-	color: var(--color-text-muted);
-	transition: transform var(--transition-fast);
-}
-
-.faq-card__details[open] .faq-card__toggle {
-	transform: rotate(90deg);
+/*
+ * Reserve two lines for the question so the answer and the Read More button line up
+ * across all three cards regardless of how long each question is -- the comp shows
+ * card 3's one-line question with its answer still starting at the same y as the
+ * two-line questions beside it.
+ */
+/*
+ * 20px, not the 24px --step-h4 default. Measured against the comp: card 3's
+ * single-line question renders 332px wide there, versus 398px at 24px here -- a
+ * ratio that puts the true size at ~20px. The oversized text was also forcing
+ * card 2's question onto a third line, which pushed its answer out of line with
+ * its neighbours'.
+ *
+ * The 2-line reserve then keeps every card's answer and button on the same
+ * baseline regardless of question length, as the comp shows for its one-line
+ * third card.
+ */
+.faq-card__question {
+	margin: 0;
+	min-block-size: calc(2em * var(--leading-heading));
+	font-size: 1.25rem;
+	line-height: var(--leading-heading);
+	font-weight: var(--weight-semibold);
 }
 
 .faq-card__answer {
-	margin: var(--space-s) 0 0;
+	margin: 0;
 	color: var(--color-text-muted);
 	line-height: var(--leading-body);
+}
+
+/* Pinned to the bottom so the buttons align even if an answer runs long. */
+.faq-card__action {
+	margin-block-start: auto;
 }
 
 /* ==========================================================================

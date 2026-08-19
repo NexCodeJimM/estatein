@@ -39,7 +39,7 @@ $estatein_location = function_exists( 'get_field' ) ? get_field( 'client_locatio
 	>
 		<?php for ( $estatein_i = 1; $estatein_i <= 5; $estatein_i++ ) : ?>
 			<span class="testimonial-card__star <?php echo $estatein_i <= $estatein_rating ? 'is-filled' : ''; ?>" aria-hidden="true">
-				<?php estatein_icon( 'star', array( 'size' => 18 ) ); ?>
+				<?php estatein_icon( 'star', array( 'size' => 20 ) ); ?>
 			</span>
 		<?php endfor; ?>
 	</div>

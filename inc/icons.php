@@ -173,14 +173,31 @@ function estatein_get_icon( $name, $args = array() ) {
 	$classes = trim( 'icon icon--' . $name . ' ' . $args['class'] );
 
 	/*
+	 * `size` is the icon's HEIGHT; the width is derived from the viewBox so that
+	 * non-square artwork keeps its proportions. Emitting a square width/height for a
+	 * 114x34 viewBox (the logo lockup) gave the element a 1:1 intrinsic ratio, so a
+	 * CSS `block-size: auto` resolved to the full width and inflated the header from
+	 * 78px to 115px -- caught by measuring the rendered header against the comp.
+	 * Square icons are unaffected: 24x24 in, 24x24 out.
+	 */
+	$height = (float) $args['size'];
+	$width  = $height;
+	$parts  = preg_split( '/[\s,]+/', trim( $viewbox ) );
+
+	if ( 4 === count( $parts ) && (float) $parts[3] > 0 ) {
+		$width = round( $height * ( (float) $parts[2] / (float) $parts[3] ), 2 );
+	}
+
+	/*
 	 * The path markup is theme-authored, not user input, so it is concatenated rather
 	 * than escaped -- wp_kses would strip legitimate SVG attributes. Every dynamic
 	 * value around it is escaped.
 	 */
 	return sprintf(
-		'<svg class="%1$s" width="%2$s" height="%2$s" viewBox="%3$s" xmlns="http://www.w3.org/2000/svg" aria-hidden="true" focusable="false">%4$s</svg>',
+		'<svg class="%1$s" width="%2$s" height="%3$s" viewBox="%4$s" xmlns="http://www.w3.org/2000/svg" aria-hidden="true" focusable="false">%5$s</svg>',
 		esc_attr( $classes ),
-		esc_attr( $args['size'] ),
+		esc_attr( $width ),
+		esc_attr( $height ),
 		esc_attr( $viewbox ),
 		$icon['path']
 	);

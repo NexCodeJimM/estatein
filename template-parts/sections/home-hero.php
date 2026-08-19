@@ -16,7 +16,6 @@ if ( ! defined( 'ABSPATH' ) ) {
 	exit;
 }
 
-$estatein_badge_path_id = 'hero-badge-path-' . wp_unique_id();
 $estatein_hero_image    = get_theme_mod( 'estatein_hero_image', '' );
 
 $estatein_stats = array(
@@ -66,37 +65,24 @@ $estatein_stats = array(
 				<?php endforeach; ?>
 			</div>
 
-			<div class="hero__badge" aria-hidden="true">
-				<?php
-				/*
-				 * Static, not spinning. The comps show a fixed badge; an earlier pass added a
-				 * rotation that was never in the design.
-				 *
-				 * Geometry and colours measured off the 1920 comp: outer ring r=86 stroked
-				 * #262626, text on a r=62 path, inner disc r=37.5 filled #1A1A1A, and the
-				 * trailing sparkle rendered in the design's gold rather than inheriting white.
-				 */
-				?>
-				<svg class="hero__badge-ring" viewBox="0 0 174 174" xmlns="http://www.w3.org/2000/svg">
-					<defs>
-						<path id="<?php echo esc_attr( $estatein_badge_path_id ); ?>" d="M87,87 m-62,0 a62,62 0 1,1 124,0 a62,62 0 1,1 -124,0" />
-					</defs>
-
-					<circle class="hero__badge-outline" cx="87" cy="87" r="86" />
-					<circle class="hero__badge-disc" cx="87" cy="87" r="37.5" />
-
-					<text class="hero__badge-text">
-						<textPath href="#<?php echo esc_attr( $estatein_badge_path_id ); ?>" startOffset="8%">
-							<?php esc_html_e( 'Discover Your Dream Property', 'estatein' ); ?>
-							<tspan class="hero__badge-sparkle">&#10022;</tspan>
-						</textPath>
-					</text>
-				</svg>
-
-				<span class="hero__badge-icon">
-					<?php estatein_icon( 'arrow-up-right', array( 'size' => 22 ) ); ?>
-				</span>
-			</div>
+			<?php
+			/*
+			 * The "Discover Your Dream Property" seam ornament is the client-supplied
+			 * artwork, not a hand-built SVG -- an earlier pass recreated it in code
+			 * (and animated it, which the design never did).
+			 *
+			 * AVIF with a PNG fallback: the source asset is AVIF, which Safari only
+			 * supports from 16.4, so <picture> keeps older browsers from showing a
+			 * broken image. Purely decorative, hence empty alt and aria-hidden.
+			 */
+			?>
+			<picture class="hero__badge" aria-hidden="true">
+				<source srcset="<?php echo esc_url( ESTATEIN_URI . 'assets/images/discover-circle.avif' ); ?>" type="image/avif">
+				<img
+					src="<?php echo esc_url( ESTATEIN_URI . 'assets/images/discover-circle.png' ); ?>"
+					width="175" height="175" alt="" loading="eager" decoding="async"
+				>
+			</picture>
 		</div>
 
 		<div class="hero__media">

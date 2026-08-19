@@ -2,9 +2,13 @@
 /**
  * FAQ card.
  *
- * "Read More" expands the answer in place via native <details>/<summary> rather than
- * linking to a single-faq page -- no design reference shows one, this needs zero JS,
- * and it is fully keyboard- and screen-reader-operable for free.
+ * Question, answer and a "Read More" button -- all visible at once, exactly as the
+ * comps show. An earlier pass built this as a <details>/<summary> disclosure with the
+ * answer collapsed behind a rotating chevron, which is not what the design does.
+ *
+ * "Read More" points at the FAQ archive rather than a single-FAQ page: no single-FAQ
+ * view exists in the design, and the `faq` post type carries only a title and this one
+ * answer field, so a dedicated single view would have nothing further to show.
  *
  * @package Estatein
  *
@@ -23,19 +27,27 @@ if ( ! $estatein_post_id ) {
 	return;
 }
 
-$estatein_answer = function_exists( 'get_field' ) ? get_field( 'answer', $estatein_post_id ) : '';
+$estatein_answer      = function_exists( 'get_field' ) ? get_field( 'answer', $estatein_post_id ) : '';
+$estatein_archive_url = get_post_type_archive_link( 'faq' );
 ?>
 <article class="card faq-card">
-	<details class="faq-card__details">
-		<summary class="faq-card__question">
-			<?php echo esc_html( get_the_title( $estatein_post_id ) ); ?>
-			<span class="faq-card__toggle" aria-hidden="true">
-				<?php estatein_icon( 'arrow-right', array( 'size' => 16 ) ); ?>
-			</span>
-		</summary>
+	<h3 class="faq-card__question"><?php echo esc_html( get_the_title( $estatein_post_id ) ); ?></h3>
 
-		<?php if ( $estatein_answer ) : ?>
-			<p class="faq-card__answer"><?php echo esc_html( $estatein_answer ); ?></p>
-		<?php endif; ?>
-	</details>
+	<?php if ( $estatein_answer ) : ?>
+		<p class="faq-card__answer"><?php echo esc_html( $estatein_answer ); ?></p>
+	<?php endif; ?>
+
+	<?php if ( $estatein_archive_url ) : ?>
+		<div class="faq-card__action">
+			<?php
+			estatein_button(
+				array(
+					'label'   => __( 'Read More', 'estatein' ),
+					'url'     => $estatein_archive_url,
+					'variant' => 'secondary',
+				)
+			);
+			?>
+		</div>
+	<?php endif; ?>
 </article>
